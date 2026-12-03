@@ -1,0 +1,19 @@
+{
+  "name": "unijio",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "npm@10.9.2",
+  "workspaces": [
+    "client",
+    "server",
+    "shared/contracts"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev --workspace=@unijio/client",
+    "dev:server": "npm run dev --workspace=@unijio/server",
+    "build": "npm run build --workspace=@unijio/client && npm run check --workspace=@unijio/server",
+    "check:server": "npm run check --workspace=@unijio/server",
+    "start:server": "npm run start --workspace=@unijio/server",
+    "seed:admin": "npm run seed:admin --workspace=@unijio/server"
+  }
+}

@@ -1,0 +1,38 @@
+import "express-async-errors";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import apiRoutes from "./routes/index.js";
+import { csrfProtection } from "./middleware/csrf.js";
+
+const app = express();
+const webOrigin = process.env.WEB_ORIGIN || "http://localhost:5173";
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+        imgSrc: ["'self'", "data:", "https:"],
+      },
+    },
+  }),
+);
+app.use(cors({ origin: webOrigin, credentials: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(cookieParser());
+app.use(csrfProtection);
+app.use(apiRoutes);
+app.use("/api", (_req, res) =>
+  res.status(404).json({ message: "API endpoint not found." }),
+);
+app.use((error, _req, res, _next) => {
+  console.error(error);
+  res.status(500).json({ message: "Unexpected server error." });
+});
+
+export default app;
