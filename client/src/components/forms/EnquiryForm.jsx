@@ -78,6 +78,10 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
     serviceType === "general"
       ? contactFields.filter((field) => field.name !== "message")
       : contactFields;
+  const reviewFields = [
+    ...config.steps.flat(),
+    ...contactStepFields,
+  ];
   const fields =
     step <= config.steps.length
       ? config.steps[step - 1]
@@ -108,6 +112,26 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
       setBusy(false);
     }
   };
+  const labelFor = (key) =>
+    reviewFields.find((field) => field.name === key)?.label ||
+    key.replace(/([A-Z])/g, " $1");
+  const displayValue = (key, value) => {
+    if (key === "collegePreference") {
+      return {
+        government: "Government",
+        private: "Private",
+        either: "No preference",
+      }[value] || value;
+    }
+    if (key === "preferredContactMethod") {
+      return {
+        phone: "Phone",
+        whatsapp: "WhatsApp",
+        email: "Email",
+      }[value] || value;
+    }
+    return String(value);
+  };
 
   if (enquiryId) {
     return (
@@ -119,13 +143,13 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600">
           <Check size={28} />
         </span>
-        <h3 className="mt-5 text-2xl font-extrabold">Your enquiry is in</h3>
+        <h3 className="mt-5 text-2xl font-extrabold">Enquiry submitted</h3>
         <p className="mt-2 text-sm text-slate-500">
-          A Unijio counsellor will follow up using your preferred contact
-          method. No account is needed.
+          We’ve received your request. Keep this reference if you contact the
+          team about your enquiry.
         </p>
         <p className="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">
-          Enquiry ID
+          Enquiry reference
         </p>
         <p className="font-mono text-xl font-bold text-blue-700">{enquiryId}</p>
       </div>
@@ -137,9 +161,9 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
       <div className="border-b border-slate-100 p-6 sm:p-8">
         <div className="flex items-center justify-between">
           <div>
-            <span className="eyebrow">Your enquiry</span>
+            <span className="eyebrow">Enquiry details</span>
             <h3 className="mt-1 text-xl font-extrabold">
-              A few details to get started
+              Complete the form
             </h3>
           </div>
           <span className="pill">
@@ -205,10 +229,8 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
                     key={key}
                     className="flex flex-col justify-between gap-1 px-4 py-3 text-sm sm:flex-row"
                   >
-                    <span className="capitalize text-slate-500">
-                      {key.replace(/([A-Z])/g, " $1")}
-                    </span>
-                    <b className="text-right">{String(value)}</b>
+                    <span className="text-slate-500">{labelFor(key)}</span>
+                    <b className="text-right">{displayValue(key, value)}</b>
                   </div>
                 ))}
             </div>

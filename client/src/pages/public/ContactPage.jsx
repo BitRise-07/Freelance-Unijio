@@ -9,6 +9,7 @@ import {
 import PageHero from "../../components/common/PageHero.jsx";
 import { usePublicSettings } from "../../hooks/usePublicSettings.js";
 import { useEnquiryModal } from "../../contexts/EnquiryModalContext.jsx";
+import { faqs } from "../../data/faqs.js";
 
 export default function ContactPage() {
   const settings = usePublicSettings();
@@ -26,18 +27,17 @@ export default function ContactPage() {
     <>
       <PageHero
         eyebrow="Contact Unijio"
-        title="Start with a question."
-        text="Tell us what you’re planning. Choose how you’d like the team to follow up."
+        title="Contact the Unijio team."
+        text="For help with courses, admissions, education funding or accommodation, send an enquiry."
       />
       <section className="section section--contact-details">
         <div className="container contact-layout">
           <div className="contact-info-panel">
-            <p className="eyebrow">Get in touch</p>
-            <h2>Reach the Unijio team.</h2>
+            <p className="eyebrow">Contact information</p>
+            <h2>Speak with our team.</h2>
             <p>
-              Send a message about counselling, admissions or student
-              accommodation. The team will follow up using your preferred
-              contact method.
+              Use the details below or submit an enquiry with your contact
+              preferences.
             </p>
             <div className="contact-card contact-card--details">
               <strong>{settings.businessName || "Unijio"}</strong>
@@ -72,7 +72,8 @@ export default function ContactPage() {
               )}
               {!hasContact && (
                 <p className="contact-card__note">
-                  Verified contact details will appear here once configured.
+                  Direct contact details are not currently published. Send an
+                  enquiry to request a follow-up.
                 </p>
               )}
             </div>
@@ -81,8 +82,8 @@ export default function ContactPage() {
             <div className="contact-card__message-heading">
               <Send size={23} />
               <div>
-                <strong>Send us a message</strong>
-                <p>Share your question and the team will get back to you.</p>
+                <strong>How can we help?</strong>
+                <p>Choose a topic and add your contact details.</p>
               </div>
             </div>
             <button
@@ -90,20 +91,35 @@ export default function ContactPage() {
               className="button button--primary"
               onClick={() => openEnquiry({ serviceType: "general" })}
             >
-              Open enquiry form <ArrowUpRight size={15} />
+              Send an enquiry <ArrowUpRight size={15} />
             </button>
           </div>
         </div>
       </section>
-      <section className="contact-footnote">
-        <div className="container">
-          <span>Already know what you need?</span>
-          <button
-            type="button"
-            onClick={() => openEnquiry({ serviceType: "college" })}
-          >
-            Explore the counselling services <ArrowUpRight size={14} />
-          </button>
+      <section className="section section--faq-preview">
+        <div className="container faq-preview">
+          <div>
+            <p className="eyebrow">FAQs</p>
+            <h2>Common questions.</h2>
+            <p>
+              Quick answers about college guidance, funding, accommodation and
+              the enquiry process.
+            </p>
+          </div>
+          <div className="faq-preview__items">
+            {faqs.map(([category, question, answer]) => (
+              <details key={question}>
+                <summary>
+                  <span>
+                    <small>{category}</small>
+                    {question}
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </>

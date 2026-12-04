@@ -7,8 +7,8 @@ export default function FAQsPage() {
     <>
       <PageHero
         eyebrow="FAQs"
-        title="Good questions make good beginnings."
-        text="A few starting answers about services and the enquiry process."
+        title="Frequently asked questions."
+        text="Answers about Unijio services, enquiries and follow-up."
       />
       <section className="section pt-0">
         <div className="container max-w-3xl">

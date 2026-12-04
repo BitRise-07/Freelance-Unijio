@@ -54,11 +54,10 @@ export default function ReviewCarousel() {
       <div className="container">
         <div className="review-section__heading">
           <div>
-            <p className="eyebrow">Student stories · sample content</p>
-            <h2>Every next step starts somewhere.</h2>
+            <p className="eyebrow">Sample student reviews</p>
+            <h2>Student experiences.</h2>
             <p>
-              A preview of how student feedback can appear here. Replace these
-              sample stories and portraits with verified reviews before launch.
+              Sample student stories are shown for demonstration.
             </p>
           </div>
           <div className="review-controls">
@@ -119,7 +118,7 @@ export default function ReviewCarousel() {
             style={{
               transform: "translateX(-" + slideIndex * 100 + "%)",
               transition: transitionEnabled
-                ? "transform 650ms cubic-bezier(0.22, 1, 0.36, 1)"
+                ? "transform 420ms ease"
                 : "none",
             }}
             onTransitionEnd={handleTransitionEnd}

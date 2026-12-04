@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, GraduationCap, ShieldCheck, X } from "lucide-react";
+import { GraduationCap, ShieldCheck, X } from "lucide-react";
 import { formConfig } from "../../data/enquiryForms.js";
 import EnquiryForm from "./EnquiryForm.jsx";
 
@@ -68,7 +68,7 @@ export default function EnquiryModal({ request, onClose }) {
             <GraduationCap size={22} />
           </span>
           <div className="enquiry-modal__heading">
-            <p className="eyebrow">{config.title}</p>
+            <p className="eyebrow">Online enquiry</p>
             <h2 id="enquiry-modal-title">{title}</h2>
             <p id="enquiry-modal-description">{config.description}</p>
           </div>
@@ -84,8 +84,7 @@ export default function EnquiryModal({ request, onClose }) {
         </div>
         <div className="enquiry-modal__privacy">
           <ShieldCheck size={16} />
-          Your details are shared only with authorized Unijio staff.
-          <ArrowUpRight size={13} aria-hidden="true" />
+          Enquiry details are available to authorized Unijio staff.
         </div>
         <div className="enquiry-modal__body">
           <EnquiryForm

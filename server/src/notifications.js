@@ -1,20 +1,10 @@
 import { Resend } from "resend";
 import { Enquiry, WebsiteSettings } from "./models.js";
-const escapeHtml = (value) =>
-  String(value ?? "").replace(
-    /[&<>"']/g,
-    (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        char
-      ],
-  );
-const serviceLabel = {
-  college: "College counselling",
-  education_loan: "Education loan assistance",
-  hostel_pg: "Hostel & PG assistance",
-  room_rental: "Room rental assistance",
-  general: "General enquiry",
-};
+import {
+  renderCounsellorEnquiryEmail,
+  renderCustomerConfirmationEmail,
+  renderCustomerStatusUpdateEmail,
+} from "./utils/emailTemplates/index.js";
 const retryLimit = 5;
 let isSending = false;
 async function queueDueFollowUps(now) {
@@ -86,13 +76,11 @@ export async function processPendingEmails() {
       .limit(20);
     const settings =
       (await WebsiteSettings.findOne()
-        .select("businessEmail businessPhone")
+        .select("businessName businessEmail businessPhone")
         .lean()) || {};
-    const officialEmail = settings.businessEmail || process.env.BUSINESS_EMAIL;
-    const officialContact = [officialEmail, settings.businessPhone]
-      .filter(Boolean)
-      .map(escapeHtml)
-      .join(" · ");
+    const businessName = settings.businessName || "Unijio";
+    const contactEmail = settings.businessEmail || process.env.BUSINESS_EMAIL;
+    const emailBrand = { businessName, contactEmail, contactPhone: settings.businessPhone };
     for (const enquiry of enquiries) {
       const details = enquiry.details || {};
       if (
@@ -104,14 +92,15 @@ export async function processPendingEmails() {
             "en-IN",
             { timeZone: "Asia/Kolkata" },
           );
-          const contact = officialContact
-            ? `<p>Questions? Contact Unijio at ${officialContact}.</p>`
-            : "";
+          const email = renderCustomerConfirmationEmail({
+            enquiry,
+            submittedAt,
+            ...emailBrand,
+          });
           const response = await resend.emails.send({
             from: process.env.SENDER_EMAIL,
             to: enquiry.email,
-            subject: "We have received your Unijio enquiry!",
-            html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#142344"><h1 style="color:#082b70">Thank you, ${escapeHtml(enquiry.studentName)}</h1><p>We received your ${escapeHtml(serviceLabel[enquiry.serviceType] || enquiry.serviceType)} enquiry.</p><p><b>Enquiry ID:</b> ${escapeHtml(enquiry.enquiryId)}</p><p><b>Submitted:</b> ${escapeHtml(submittedAt)}</p><p>A counsellor will review your request and follow up using your preferred contact method.</p>${contact}<p>Dream. Learn. Grow.<br/>Unijio</p></div>`,
+            ...email,
           });
           if (response.error) throw new Error(response.error.message);
           await Enquiry.updateOne(
@@ -145,27 +134,20 @@ export async function processPendingEmails() {
         (enquiry.emailNotifications?.staff?.attempts || 0) < retryLimit
       ) {
         try {
-          const requirements = Object.entries(details)
-            .filter(
-              ([key]) =>
-                ![
-                  "fullName",
-                  "email",
-                  "contactNumber",
-                  "whatsappNumber",
-                  "sameWhatsapp",
-                ].includes(key),
-            )
-            .map(
-              ([key, value]) =>
-                `<li><b>${escapeHtml(key.replace(/([A-Z])/g, " $1"))}:</b> ${escapeHtml(value)}</li>`,
-            )
-            .join("");
+          const email = renderCounsellorEnquiryEmail({
+            enquiry,
+            recipientName: `${businessName} team`,
+            subject: `New student enquiry · ${enquiry.enquiryId}`,
+            businessName,
+            contactEmail,
+            contactPhone: settings.businessPhone,
+            publicUrl: process.env.PUBLIC_URL,
+            kind: "new_enquiry",
+          });
           const response = await resend.emails.send({
             from: process.env.SENDER_EMAIL,
             to: process.env.BUSINESS_EMAIL,
-            subject: `New Student Enquiry — ${enquiry.enquiryId}`,
-            html: `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#142344"><h2 style="color:#082b70">New student enquiry</h2><p><b>ID:</b> ${escapeHtml(enquiry.enquiryId)}</p><p><b>Student:</b> ${escapeHtml(enquiry.studentName)}</p><p><b>Email:</b> ${escapeHtml(enquiry.email)}</p><p><b>Contact:</b> ${escapeHtml(enquiry.contactNumber)} | WhatsApp: ${escapeHtml(enquiry.whatsappNumber)}</p><p><b>Service:</b> ${escapeHtml(serviceLabel[enquiry.serviceType] || enquiry.serviceType)}</p><ul>${requirements}</ul><p>${escapeHtml(details.message || "")}</p><a href="${escapeHtml(process.env.PUBLIC_URL || "")}/admin">Open staff dashboard</a></div>`,
+            ...email,
           });
           if (response.error) throw new Error(response.error.message);
           await Enquiry.updateOne(
@@ -208,11 +190,28 @@ export async function processPendingEmails() {
         )
           continue;
         try {
+          const email =
+            event.type === "status_update"
+              ? renderCustomerStatusUpdateEmail({
+                  enquiry,
+                  recipientName: event.recipientName,
+                  subject: event.subject,
+                  message: event.message,
+                  ...emailBrand,
+                })
+              : renderCounsellorEnquiryEmail({
+                  enquiry,
+                  recipientName: event.recipientName,
+                  subject: event.subject,
+                  message: event.message,
+                  ...emailBrand,
+                  publicUrl: process.env.PUBLIC_URL,
+                  kind: event.type,
+                });
           const response = await resend.emails.send({
             from: process.env.SENDER_EMAIL,
             to: event.recipientEmail,
-            subject: event.subject,
-            html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#142344"><h2 style="color:#082b70">${escapeHtml(event.subject)}</h2><p>Hello ${escapeHtml(event.recipientName || "")},</p><p>${escapeHtml(event.message)}</p><p>Dream. Learn. Grow.<br/>Unijio</p></div>`,
+            ...email,
           });
           if (response.error) throw new Error(response.error.message);
           await Enquiry.updateOne(

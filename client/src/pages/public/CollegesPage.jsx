@@ -59,7 +59,7 @@ export default function CollegesPage() {
       <PageHero
         eyebrow="Universities & colleges"
         title="Find a place to begin."
-        text="Search institution information reviewed by the Unijio team, or ask a counsellor to help you explore."
+        text="Browse college listings published by Unijio. Filter by name, location, course or institution type."
       />
       <section className="section section--listing">
         <div className="container">
@@ -89,7 +89,7 @@ export default function CollegesPage() {
                 placeholder="Course"
               />
             </label>
-            <label>
+            <label className="listing-filter-type">
               <span className="sr-only">Institution type</span>
               <select
                 value={filters.type}
@@ -114,7 +114,7 @@ export default function CollegesPage() {
           ) : items.length ? (
             <>
               <div className="listing-result-count">
-                {total} verified {total === 1 ? "institution" : "institutions"}
+                {total} {total === 1 ? "college" : "colleges"}
               </div>
               <div className="college-grid">
                 {items.map((college) => (
@@ -153,9 +153,9 @@ export default function CollegesPage() {
               title={
                 Object.values(filters).some(Boolean)
                   ? "No matching institutions"
-                  : "Verified listings are being prepared"
+                  : "No college listings available"
               }
-              text="You can still talk with a counsellor about courses, locations and admission plans."
+              text="Try another search or ask for help with courses, locations or admissions."
             />
           )}
           <div className="listing-help">

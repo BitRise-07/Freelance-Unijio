@@ -53,11 +53,11 @@ export default function CollegeDetailPage() {
   return (
     <>
       <PageHero
-        eyebrow="University & college"
+          eyebrow="College"
         title={college.name}
         text={
           college.description ||
-          "Explore the institution and ask a counsellor about your study plans."
+            "Review the published details and send an enquiry about your course preferences."
         }
       />
       <section className="section section--listing">
@@ -99,11 +99,9 @@ export default function CollegeDetailPage() {
             )}
           </article>
           <aside className="detail-cta">
-            <span className="eyebrow">Have a question?</span>
-            <h2>Talk through your options.</h2>
-            <p>
-              Share your course interests and academic plans with a counsellor.
-            </p>
+            <span className="eyebrow">College enquiry</span>
+            <h2>Ask about this college.</h2>
+            <p>Share your course and college preferences with the team.</p>
             <button
               type="button"
               className="button button--primary"
@@ -114,7 +112,7 @@ export default function CollegeDetailPage() {
                 })
               }
             >
-              Enquire about counselling <ArrowUpRight size={15} />
+              Enquire about this college <ArrowUpRight size={15} />
             </button>
             <Link to="/colleges" className="text-link">
               <ArrowLeft size={14} /> Back to all colleges

@@ -2,11 +2,9 @@ import { ArrowUpRight, GraduationCap, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { services } from "../../data/services.js";
 import { usePublicSettings } from "../../hooks/usePublicSettings.js";
-import { useEnquiryModal } from "../../contexts/EnquiryModalContext.jsx";
 
 export default function Footer() {
   const settings = usePublicSettings();
-  const { openEnquiry } = useEnquiryModal();
   const whatsappLink = settings.whatsappNumber
     ? `https://wa.me/${String(settings.whatsappNumber).replace(/\D/g, "")}`
     : "";
@@ -23,7 +21,7 @@ export default function Footer() {
               unijio<small>Dream. Learn. Grow.</small>
             </span>
           </Link>
-          <p>Clearer choices for the next chapter of student life.</p>
+          <p>Education planning and student accommodation support.</p>
         </div>
         <div>
           <h2>Explore</h2>
@@ -35,21 +33,17 @@ export default function Footer() {
           </div>
         </div>
         <div>
-          <h2>Student support</h2>
+          <h2>Support services</h2>
           <div className="site-footer__links">
             {services.map((service) => (
-              <button
-                key={service.id}
-                type="button"
-                onClick={() => openEnquiry({ serviceType: service.id })}
-              >
+              <Link key={service.id} to={service.to}>
                 {service.title}
-              </button>
+              </Link>
             ))}
           </div>
         </div>
         <div>
-          <h2>Get in touch</h2>
+          <h2>Contact</h2>
           <p className="site-footer__business">
             {settings.businessName || "Unijio"}
           </p>

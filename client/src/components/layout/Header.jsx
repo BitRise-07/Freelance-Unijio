@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -15,9 +15,6 @@ const navClass = ({ isActive }) =>
 const primaryLinks = [
   ["Home", "/"],
   ["About", "/about"],
-  ["Courses", "/#courses"],
-  ["Colleges", "/colleges"],
-  ["FAQs", "/faqs"],
   ["Contact", "/contact"],
 ];
 
@@ -26,6 +23,42 @@ export default function Header() {
   const servicesMenuRef = useRef(null);
   const { openEnquiry } = useEnquiryModal();
   const closeMenu = () => setMobileOpen(false);
+
+  useEffect(() => {
+    const closeOnOutsidePointer = (event) => {
+      if (
+        servicesMenuRef.current?.open &&
+        !servicesMenuRef.current.contains(event.target)
+      ) {
+        servicesMenuRef.current.open = false;
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape" && servicesMenuRef.current?.open) {
+        servicesMenuRef.current.open = false;
+        servicesMenuRef.current.querySelector("summary")?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  const openServicesOnHover = () => {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      servicesMenuRef.current.open = true;
+    }
+  };
+  const closeServicesOnLeave = () => {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      servicesMenuRef.current.open = false;
+    }
+  };
+
   const startServiceEnquiry = (serviceType) => {
     if (servicesMenuRef.current) servicesMenuRef.current.open = false;
     closeMenu();
@@ -56,32 +89,50 @@ export default function Header() {
           <NavLink to="/about" className={navClass}>
             About
           </NavLink>
-          <a className="nav-link" href="/#courses">
-            Courses
-          </a>
-          <details className="nav-dropdown" ref={servicesMenuRef}>
-            <summary>
+          <details
+            className="nav-dropdown"
+            ref={servicesMenuRef}
+            onMouseEnter={openServicesOnHover}
+            onMouseLeave={closeServicesOnLeave}
+            onFocus={(event) => {
+              event.currentTarget.open = true;
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                event.currentTarget.open = false;
+              }
+            }}
+          >
+            <summary
+              onClick={(event) => {
+                if (
+                  window.matchMedia("(hover: hover) and (pointer: fine)")
+                    .matches
+                ) {
+                  event.preventDefault();
+                  servicesMenuRef.current.open = true;
+                }
+              }}
+            >
               Counselling <ChevronDown size={14} />
             </summary>
             <div className="nav-dropdown__panel">
               {services.map((service) => (
-                <button
+                <Link
                   key={service.id}
-                  type="button"
-                  onClick={() => startServiceEnquiry(service.id)}
+                  to={service.to}
+                  onClick={() => {
+                    if (servicesMenuRef.current) {
+                      servicesMenuRef.current.open = false;
+                    }
+                  }}
                 >
                   {service.title}
                   <ArrowUpRight size={14} />
-                </button>
+                </Link>
               ))}
             </div>
           </details>
-          <NavLink to="/colleges" className={navClass}>
-            Colleges
-          </NavLink>
-          <NavLink to="/faqs" className={navClass}>
-            FAQs
-          </NavLink>
           <NavLink to="/contact" className={navClass}>
             Contact
           </NavLink>
@@ -92,7 +143,7 @@ export default function Header() {
           className="button button--primary header-cta"
           onClick={() => openEnquiry({ serviceType: "college" })}
         >
-          Talk to us <ArrowUpRight size={16} />
+          Get college guidance <ArrowUpRight size={16} />
         </button>
         <button
           className="mobile-menu-button"
@@ -113,23 +164,26 @@ export default function Header() {
               <ArrowUpRight size={15} />
             </Link>
           ))}
-          {services.map((service) => (
-            <button
-              key={service.id}
-              type="button"
-              className="mobile-nav__service"
-              onClick={() => startServiceEnquiry(service.id)}
-            >
-              {service.title}
-              <ArrowUpRight size={15} />
-            </button>
-          ))}
+          <div className="mobile-nav__services" aria-label="Counselling services">
+            <p className="mobile-nav__label">Counselling</p>
+            {services.map((service) => (
+              <Link
+                key={service.id}
+                to={service.to}
+                className="mobile-nav__service"
+                onClick={closeMenu}
+              >
+                {service.title}
+                <ArrowUpRight size={15} />
+              </Link>
+            ))}
+          </div>
           <button
             type="button"
             className="button button--primary"
             onClick={() => startServiceEnquiry("college")}
           >
-            Talk to us <ArrowUpRight size={16} />
+            Get college guidance <ArrowUpRight size={16} />
           </button>
         </nav>
       )}

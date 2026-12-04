@@ -60,10 +60,6 @@ function PrivacyPage({ settings }) {
           )}
           .
         </p>
-        <p>
-          If you have a question about an enquiry you submitted, contact the
-          team through the Contact page.
-        </p>
       </article>
     </>
   );
@@ -74,8 +70,8 @@ function TermsPage() {
     <>
       <PageHero
         eyebrow="Terms"
-        title="A useful place to start a conversation."
-        text="These notes explain what an enquiry through the Unijio website does and does not mean."
+        title="Terms of website use."
+        text="Read these terms before relying on information or submitting an enquiry through this website."
         compact
       />
       <article className="container legal-content section">

@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
 import apiRoutes from "./routes/index.js";
 import { csrfProtection } from "./middleware/csrf.js";
 
@@ -25,6 +26,13 @@ app.use(
 app.use(cors({ origin: webOrigin, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
+app.use("/api", (req, res, next) => {
+  if (req.path === "/health" || mongoose.connection.readyState === 1)
+    return next();
+  return res
+    .status(503)
+    .json({ message: "The API is starting. Please try again in a moment." });
+});
 app.use(csrfProtection);
 app.use(apiRoutes);
 app.use("/api", (_req, res) =>

@@ -6,10 +6,10 @@ import { processPendingEmails } from "./src/notifications.js";
 
 async function startServer() {
   const config = loadConfig();
-  await connectDatabase(config.mongoUri);
   const server = app.listen(config.port, () =>
     console.log(`Unijio API listening on port ${config.port}.`),
   );
+  await connectDatabase(config.mongoUri);
   const emailTimer = setInterval(() => {
     void processPendingEmails();
   }, 60_000);

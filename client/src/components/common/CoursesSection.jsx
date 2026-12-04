@@ -39,15 +39,14 @@ export default function CoursesSection() {
         <div className="courses-banner">
           <div className="courses-banner__copy">
             <p className="eyebrow">
-              <Sparkles size={14} /> Find a path that fits
+              <Sparkles size={14} /> Course options
             </p>
             <h2>
-              Explore courses.
-              <span>Picture what’s next.</span>
+              Find your course.
+              <span>Explore study options.</span>
             </h2>
             <p>
-              Browse popular study areas and send an enquiry about a course.
-              A counsellor can help you explore colleges and next steps.
+              Select a course to open an enquiry with your choice prefilled.
             </p>
           </div>
           <div className="courses-banner__art">
@@ -122,18 +121,16 @@ export default function CoursesSection() {
                     <span className="course-card__icon">
                       <Icon size={22} aria-hidden="true" />
                     </span>
-                    <span className="course-card__image-label">
-                      {category.title}
-                    </span>
                   </div>
                   <div className="course-card__body">
                     <h3>{category.title}</h3>
-                    <p>Explore course options</p>
+                    <p>Select a course to enquire</p>
                     <div className="course-card__options">
                       {category.courses.map((course) => (
                         <button
                           type="button"
                           key={course}
+                          aria-label={"Enquire about " + course}
                           onClick={() =>
                             openEnquiry({
                               serviceType: "college",

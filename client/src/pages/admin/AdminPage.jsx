@@ -1,8 +1,55 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Eye, EyeOff, Menu, Search, ShieldCheck, X } from "lucide-react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import {
+  Building2,
+  Eye,
+  EyeOff,
+  Inbox,
+  LayoutDashboard,
+  Menu,
+  Search,
+  Settings2,
+  ShieldCheck,
+  UsersRound,
+  X,
+} from "lucide-react";
 import { api, errorMessage } from "../../lib/api.js";
 import AdminCollegeManager from "./AdminCollegeManager.jsx";
+
+const adminNavItems = [
+  { key: "overview", label: "Overview", to: "/admin", icon: LayoutDashboard },
+  { key: "enquiries", label: "Enquiries", to: "/admin/enquiries", icon: Inbox },
+  { key: "team", label: "Counsellors", to: "/admin/counsellors", icon: UsersRound },
+  { key: "colleges", label: "College listings", to: "/admin/colleges", icon: Building2, adminOnly: true },
+];
+
+const adminPageCopy = {
+  overview: {
+    eyebrow: "Workspace",
+    title: "Enquiry dashboard",
+    description: "Monitor student requests and see what needs attention.",
+  },
+  enquiries: {
+    eyebrow: "Student pipeline",
+    title: "Enquiries",
+    description: "Search, review and follow up on student requests.",
+  },
+  team: {
+    eyebrow: "People",
+    title: "Counsellor team",
+    description: "Manage staff access and keep track of assigned enquiries.",
+  },
+  colleges: {
+    eyebrow: "Directory",
+    title: "College listings",
+    description: "Maintain the institution profiles shown on the public website.",
+  },
+  settings: {
+    eyebrow: "Configuration",
+    title: "Website settings",
+    description: "Manage the public contact details and notification delivery.",
+  },
+};
 function toLocalDateTimeInput(value) {
   if (!value) return "";
   const date = new Date(value);
@@ -12,6 +59,7 @@ function toLocalDateTimeInput(value) {
     .slice(0, 16);
 }
 function AdminPage() {
+  const { pathname } = useLocation();
   const [user, setUser] = useState(null),
     [login, setLogin] = useState(true),
     [email, setEmail] = useState(""),
@@ -47,6 +95,20 @@ function AdminPage() {
     [staffName, setStaffName] = useState(""),
     [staffEmail, setStaffEmail] = useState(""),
     [addingStaff, setAddingStaff] = useState(false);
+  const activeSection =
+    pathname.endsWith("/enquiries")
+      ? "enquiries"
+      : pathname.endsWith("/counsellors")
+        ? "team"
+        : pathname.endsWith("/colleges")
+          ? "colleges"
+          : pathname.endsWith("/settings")
+            ? "settings"
+            : "overview";
+  const currentPage = adminPageCopy[activeSection];
+  const visibleNavItems = adminNavItems.filter(
+    (item) => !item.adminOnly || user?.role === "admin",
+  );
   const labels = {
     new: "New",
     pending: "Pending",
@@ -242,115 +304,138 @@ function AdminPage() {
     );
   return (
     <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-[#082b70] p-5 text-white lg:flex">
-        <Link to="/" className="text-xl font-extrabold">
-          ◈ unijio
+      <aside className="admin-sidebar">
+        <Link to="/" className="admin-sidebar__brand">
+          <span className="admin-sidebar__brand-mark">u</span>
+          <span>unijio<small>STAFF WORKSPACE</small></span>
         </Link>
-        <small className="mt-1 text-blue-200">Counselling dashboard</small>
-        <nav className="mt-10 grid gap-2 text-sm">
-          <a href="#overview" className="rounded-xl bg-white/10 px-3 py-3">
-            Overview
-          </a>
-          <a
-            href="#enquiries"
-            className="rounded-xl px-3 py-3 hover:bg-white/10"
-          >
-            Enquiries
-          </a>
-          <a href="#team" className="rounded-xl px-3 py-3 hover:bg-white/10">
-            Counsellors
-          </a>
-          {user.role === "admin" && (
-            <>
-              <a
-                href="#colleges"
-                className="rounded-xl px-3 py-3 hover:bg-white/10"
-              >
-                College listings
-              </a>
-              <a
-                href="#settings"
-                className="rounded-xl px-3 py-3 hover:bg-white/10"
-              >
-                Website settings
-              </a>
-            </>
-          )}
+        <div className="admin-sidebar__section-label">WORKSPACE</div>
+        <nav className="admin-sidebar__nav" aria-label="Staff workspace">
+          {visibleNavItems.map(({ key, label, to, icon: Icon }) => (
+            <NavLink
+              key={key}
+              to={to}
+              end={key === "overview"}
+              className={({ isActive }) =>
+                "admin-nav-link" + (isActive ? " is-active" : "")
+              }
+            >
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </nav>
-        <div className="mt-auto rounded-xl bg-white/10 p-3 text-xs">
-          {user.name}
-          <p className="text-blue-200">{user.role}</p>
+        <div className="admin-sidebar__profile">
+          <span className="admin-sidebar__avatar">
+            {(user.name || "U").slice(0, 1).toUpperCase()}
+          </span>
+          <span className="admin-sidebar__profile-copy">
+            <b>{user.name}</b>
+            <small>{user.role === "admin" ? "Administrator" : "Counsellor"}</small>
+          </span>
+          {user.role === "admin" && (
+            <NavLink
+              to="/admin/settings"
+              title="Website settings"
+              aria-label="Website settings"
+              className={({ isActive }) =>
+                "admin-sidebar__profile-settings" +
+                (isActive ? " is-active" : "")
+              }
+            >
+              <Settings2 size={17} aria-hidden="true" />
+              <span>Settings</span>
+            </NavLink>
+          )}
         </div>
       </aside>
-      <main className="lg:pl-60">
-        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b bg-white px-3 py-2 sm:px-8">
+      <main className="admin-main">
+        <header className="admin-topbar">
           <button
             onClick={() => setMobileNavOpen(!mobileNavOpen)}
-            className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-800 sm:hidden"
+            className="admin-menu-toggle"
             aria-label="Toggle dashboard navigation"
+            aria-expanded={mobileNavOpen}
           >
             {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-          <div className="min-w-0">
-            <b className="block truncate text-sm text-[#082b70]">
-              Welcome, {user.name}
-            </b>
-            <p className="text-xs text-slate-400">
-              Manage enquiries and follow-ups
-            </p>
+          <div className="admin-topbar__identity">
+            <span className="admin-topbar__overline">{currentPage.eyebrow}</span>
+            <b>{user.name}</b>
           </div>
-          <nav className="hidden items-center gap-3 text-xs font-semibold text-blue-800 sm:flex lg:hidden">
-            <a href="#overview">Overview</a>
-            <a href="#enquiries">Enquiries</a>
-            <a href="#team">Team</a>
-            {user.role === "admin" && <a href="#colleges">Colleges</a>}
-            <a href="#settings">Settings</a>
+          {user.role === "admin" && (
+            <NavLink
+              to="/admin/settings"
+              title="Website settings"
+              aria-label="Website settings"
+              className="admin-topbar__settings"
+            >
+              <Settings2 size={17} aria-hidden="true" />
+            </NavLink>
+          )}
+          <nav className="admin-compact-nav" aria-label="Staff workspace">
+            {visibleNavItems.map(({ key, label, to }) => (
+              <NavLink
+                key={key}
+                to={to}
+                end={key === "overview"}
+                className={({ isActive }) => (isActive ? "is-active" : "")}
+              >
+                {key === "team"
+                  ? "Team"
+                  : key === "colleges"
+                    ? "Colleges"
+                    : label}
+              </NavLink>
+            ))}
           </nav>
-          <div className="flex shrink-0 gap-1.5">
+          <div className="admin-topbar__actions">
             <button
               onClick={() => refresh().catch((e) => setError(errorMessage(e)))}
-              className="btn btn-light !px-2.5 !py-2 text-xs"
+              className="btn btn-light !px-3 !py-2 text-xs"
             >
               Refresh
             </button>
             <button
               onClick={logout}
-              className="btn btn-light !px-2.5 !py-2 text-xs"
+              className="btn btn-light !px-3 !py-2 text-xs"
             >
               Sign out
             </button>
           </div>
         </header>
         {mobileNavOpen && (
-          <nav className="fixed inset-x-0 top-16 z-30 grid gap-1 border-b bg-white p-3 shadow-lg sm:hidden">
-            {[
-              ["Overview", "#overview"],
-              ["Enquiries", "#enquiries"],
-              ["Counsellors", "#team"],
-              ...(user.role === "admin"
-                ? [["College listings", "#colleges"]]
-                : []),
-              ...(user.role === "admin"
-                ? [["Website settings", "#settings"]]
-                : []),
-            ].map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
+          <nav className="admin-mobile-nav" aria-label="Staff workspace">
+            {visibleNavItems.map(({ key, label, to, icon: Icon }) => (
+              <NavLink
+                key={key}
+                to={to}
+                end={key === "overview"}
                 onClick={() => setMobileNavOpen(false)}
-                className="rounded-lg px-3 py-3 text-sm font-semibold text-blue-900 hover:bg-blue-50"
+                className={({ isActive }) =>
+                  "admin-mobile-nav__link" + (isActive ? " is-active" : "")
+                }
               >
+                <Icon size={18} aria-hidden="true" />
                 {label}
-              </a>
+              </NavLink>
             ))}
           </nav>
         )}
-        <div className="mx-auto max-w-7xl p-5 sm:p-8">
-          <span className="eyebrow">Overview</span>
-          <h1 className="mt-1 text-3xl font-extrabold text-[#082b70]">
-            Enquiry dashboard
-          </h1>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="admin-content">
+          <div className="admin-page-heading">
+            <div>
+              <span className="eyebrow">{currentPage.eyebrow}</span>
+              <h1>{currentPage.title}</h1>
+              <p>{currentPage.description}</p>
+            </div>
+            <span className="admin-page-heading__role">
+              {user.role === "admin" ? "Admin workspace" : "Counsellor workspace"}
+            </span>
+          </div>
+          {activeSection === "overview" && (
+            <>
+          <div className="admin-overview-metrics mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {[
               ["Total enquiries", stats.total || 0],
               ["New", stats.counts?.new || 0],
@@ -391,13 +476,15 @@ function AdminPage() {
               </div>
             </section>
           )}
-          <div className="mt-6 grid gap-5 xl:grid-cols-[1.3fr_.7fr]">
-            <section id="enquiries" className="card overflow-hidden">
+            </>
+          )}
+          {activeSection === "enquiries" && (
+            <section id="enquiries" className="admin-panel mt-6 overflow-hidden">
               <div className="border-b p-5">
                 <div>
-                  <h2 className="font-bold text-[#082b70]">Recent enquiries</h2>
+                  <h2 className="font-bold text-[#082b70]">Enquiry register</h2>
                   <p className="mt-1 text-xs text-slate-400">
-                    Search and open an enquiry to manage it.
+                    Review requests, assign owners and open a record to manage follow-up.
                   </p>
                 </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -601,7 +688,9 @@ function AdminPage() {
                 </div>
               )}
             </section>
-            <section id="team" className="card p-5">
+          )}
+          {activeSection === "team" && (
+            <section id="team" className="admin-panel mt-6 p-5">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-bold text-[#082b70]">Counsellor team</h2>
@@ -699,15 +788,18 @@ function AdminPage() {
                 ))}
               </div>
             </section>
-          </div>
-          {user.role === "admin" && (
-            <>
+          )}
+          {user.role === "admin" && activeSection === "colleges" && (
+            <div className="mt-6">
               <AdminCollegeManager />
-              <section id="settings" className="card mt-6 p-5">
+            </div>
+          )}
+          {user.role === "admin" && activeSection === "settings" && (
+            <section id="settings" className="admin-panel mt-6 p-5">
                 <div>
                   <h2 className="font-bold text-[#082b70]">Website settings</h2>
                   <p className="mt-1 text-xs text-slate-400">
-                    Manage the verified business details shown on public pages.
+                    Manage the business details shown on public pages.
                   </p>
                 </div>
                 <form
@@ -859,8 +951,18 @@ function AdminPage() {
                       : "Retry failed notifications"}
                   </button>
                 </div>
+            </section>
+          )}
+          {user.role !== "admin" &&
+            (activeSection === "colleges" || activeSection === "settings") && (
+              <section className="admin-panel mt-6 p-6">
+                <h2 className="text-lg font-bold text-slate-900">
+                  Administrator access required
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  This workspace section is available to administrators only.
+                </p>
               </section>
-            </>
           )}
           {error && (
             <p

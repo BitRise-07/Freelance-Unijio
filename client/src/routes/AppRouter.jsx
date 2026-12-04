@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { services } from "../data/services.js";
 import SiteLayout from "../components/layout/SiteLayout.jsx";
@@ -24,7 +24,7 @@ const pageMetadata = {
   ],
   "/colleges": [
     "Colleges and universities",
-    "Explore verified institution listings or ask a counsellor to help compare study options.",
+    "Browse college listings by name, course, location or institution type.",
   ],
   "/faqs": [
     "Frequently asked questions",
@@ -44,6 +44,39 @@ const pageMetadata = {
   ],
 };
 
+const staffPageMetadata = {
+  "/admin": [
+    "Enquiry dashboard",
+    "Monitor student requests and see what needs attention.",
+  ],
+  "/admin/enquiries": [
+    "Enquiries",
+    "Search, review and follow up on student requests.",
+  ],
+  "/admin/counsellors": [
+    "Counsellor team",
+    "Manage staff access and assigned enquiry workload.",
+  ],
+  "/admin/colleges": [
+    "College listings",
+    "Maintain institution profiles published on the Unijio website.",
+  ],
+  "/admin/settings": [
+    "Website settings",
+    "Manage public business details and notification delivery.",
+  ],
+};
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
+  return null;
+}
+
 function RouteMetadata() {
   const { pathname } = useLocation();
 
@@ -54,14 +87,14 @@ function RouteMetadata() {
       (service
         ? [service.title, service.text]
         : pathname.startsWith("/admin")
-          ? [
+          ? staffPageMetadata[pathname] || [
               "Staff dashboard | Unijio",
               "Authorized staff access for Unijio enquiries.",
             ]
           : pathname.startsWith("/colleges/")
             ? [
                 "Institution details | Unijio",
-                "Institution information reviewed by the Unijio team.",
+                "View college details and send an enquiry to the Unijio team.",
               ]
             : [
                 "Page not found | Unijio",
@@ -85,6 +118,7 @@ function RouteMetadata() {
 export default function AppRouter() {
   return (
     <>
+      <ScrollToTop />
       <RouteMetadata />
       <Routes>
         <Route element={<SiteLayout />}>

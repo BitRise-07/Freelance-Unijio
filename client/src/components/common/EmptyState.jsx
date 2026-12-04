@@ -2,8 +2,8 @@ import { ArrowRight, Building2 } from "lucide-react";
 import { useEnquiryModal } from "../../contexts/EnquiryModalContext.jsx";
 
 export default function EmptyState({
-  title = "No verified listings yet",
-  text = "Ask a counsellor to help you explore your options.",
+  title = "No college listings available",
+  text = "Try another search or send an enquiry for help with your options.",
 }) {
   const { openEnquiry } = useEnquiryModal();
   return (
@@ -20,7 +20,7 @@ export default function EmptyState({
         className="text-link"
         onClick={() => openEnquiry({ serviceType: "college" })}
       >
-        Talk to a counsellor <ArrowRight size={15} />
+        Ask about colleges <ArrowRight size={15} />
       </button>
     </div>
   );

@@ -22,6 +22,37 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+const retryableStartupPaths = new Set([
+  "/auth/csrf",
+  "/auth/login",
+  "/auth/me",
+  "/settings",
+]);
+const retryDelays = [300, 600, 1200, 2400, 4000];
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config;
+    const path = (config?.url || "").split("?")[0].replace(/\/$/, "");
+    const retryCount = config?._startupRetryCount || 0;
+    const transientFailure = !error.response || error.response.status === 503;
+
+    if (
+      !config ||
+      !retryableStartupPaths.has(path) ||
+      !transientFailure ||
+      retryCount >= retryDelays.length
+    ) {
+      return Promise.reject(error);
+    }
+
+    config._startupRetryCount = retryCount + 1;
+    await new Promise((resolve) => setTimeout(resolve, retryDelays[retryCount]));
+    return api.request(config);
+  },
+);
+
 export function errorMessage(error) {
   return (
     error?.response?.data?.message || "Something went wrong. Please try again."

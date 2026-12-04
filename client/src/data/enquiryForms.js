@@ -25,8 +25,7 @@ export const contactFields = [
 export const formConfig = {
   college: {
     title: "College counselling",
-    description:
-      "Share your course and college preferences. A counsellor can help you explore the next step.",
+    description: "Share your preferred course and college type.",
     steps: [
       [
         f("preferredCourse", "Course you’re interested in", "select", [
@@ -65,8 +64,7 @@ export const formConfig = {
   },
   education_loan: {
     title: "Education loan assistance",
-    description:
-      "Understand education loan options and the steps involved in applying.",
+    description: "Share your funding needs and study plans.",
     steps: [
       [
         f("loanAmount", "Required loan amount range", "select", [
@@ -108,8 +106,7 @@ export const formConfig = {
   },
   hostel_pg: {
     title: "Hostel & PG assistance",
-    description:
-      "Share your location, budget and stay preferences to get started.",
+    description: "Tell us where and when you need accommodation.",
     steps: [
       [
         f("preferredCity", "Preferred city"),
@@ -154,8 +151,7 @@ export const formConfig = {
   },
   room_rental: {
     title: "Room rental assistance",
-    description:
-      "Tell us what kind of home you are looking for and when you plan to move.",
+    description: "Share your location and rental preferences.",
     steps: [
       [
         f("preferredCity", "Preferred city"),
@@ -189,8 +185,7 @@ export const formConfig = {
   },
   general: {
     title: "General enquiry",
-    description:
-      "Have a question for the team? Leave a few details and we will get back to you.",
+    description: "Share your question and choose how the team can contact you.",
     steps: [
       [
         f("topic", "What can we help with?"),
