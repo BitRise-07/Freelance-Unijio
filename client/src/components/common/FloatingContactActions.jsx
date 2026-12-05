@@ -1,4 +1,5 @@
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import { usePublicSettings } from "../../hooks/usePublicSettings.js";
 
 export default function FloatingContactActions() {
@@ -10,7 +11,7 @@ export default function FloatingContactActions() {
     {
       label: "WhatsApp",
       href: whatsappNumber ? `https://wa.me/${whatsappNumber}` : "",
-      icon: MessageCircle,
+      icon: FaWhatsapp,
       className: "floating-contact-actions__link--whatsapp",
       newTab: true,
     },

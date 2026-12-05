@@ -3,12 +3,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  Compass,
-  HeartHandshake,
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import campusHero from "../../assets/campus-hero.svg";
 import { services } from "../../data/services.js";
 import { faqs } from "../../data/faqs.js";
 import { getColleges } from "../../services/collegeService.js";
@@ -18,24 +15,25 @@ import ServiceCard from "../../components/cards/ServiceCard.jsx";
 import CoursesSection from "../../components/common/CoursesSection.jsx";
 import ReviewCarousel from "../../components/common/ReviewCarousel.jsx";
 import CollegeCard from "../../components/cards/CollegeCard.jsx";
+import HomeHeroVisual from "../../components/common/HomeHeroVisual.jsx";
 import FloatingContactActions from "../../components/common/FloatingContactActions.jsx";
 import { useEnquiryModal } from "../../contexts/EnquiryModalContext.jsx";
 
 const steps = [
   [
     "01",
-    "Choose a service",
-    "Select college, loan or accommodation support.",
+    "Choose what you need",
+    "Explore college options, education funding or accommodation support.",
   ],
   [
     "02",
-    "Share your preferences",
-    "Add the course, location or timing that matters to you.",
+    "Tell us about your plans",
+    "Share your preferred course, location, budget or other requirements.",
   ],
   [
     "03",
-    "Submit your enquiry",
-    "Choose how the team can contact you.",
+    "Connect with the team",
+    "Send your enquiry and choose how you would like to be contacted.",
   ],
 ];
 
@@ -64,14 +62,14 @@ export default function HomePage() {
         <div className="container home-hero__grid">
           <div className="home-hero__copy">
             <p className="eyebrow">
-              <span className="eyebrow__dot" /> Guidance for students
+              <span className="eyebrow__dot" /> YOUR EDUCATION JOURNEY STARTS HERE
             </p>
             <h1>
-              Plan your next step <em>with confidence.</em>
+              Make your next education decision <em>with clarity.</em>
             </h1>
             <p className="home-hero__text">
-              Get help comparing courses, exploring education funding or
-              planning where to stay.
+              Unijio helps students explore colleges and courses, understand education
+              funding options, and find accommodation support—all in one place.
             </p>
             <div className="home-hero__actions">
               <button
@@ -79,10 +77,10 @@ export default function HomePage() {
                 className="button button--primary"
                 onClick={() => openEnquiry({ serviceType: "college" })}
               >
-                Speak with a counsellor <ArrowRight size={16} />
+                Get personalised guidance <ArrowRight size={16} />
               </button>
               <Link to="/colleges" className="button button--text">
-                Browse colleges <ArrowUpRight size={16} />
+                Explore colleges <ArrowUpRight size={16} />
               </Link>
             </div>
             <div className="home-hero__reassurance">
@@ -91,35 +89,11 @@ export default function HomePage() {
               </span>
             </div>
           </div>
-          <div className="home-hero__art">
-            <div className="home-hero__image-frame">
-              <img
-                src={campusHero}
-                alt="Illustration of a student walking toward a university campus"
-              />
-            </div>
-            <div className="hero-note hero-note--top">
-              <span className="hero-note__icon">
-                <Compass size={17} />
-              </span>
-              <span>
-                Courses & colleges<small>Explore study options</small>
-              </span>
-            </div>
-            <div className="hero-note hero-note--bottom">
-              <span className="hero-note__icon hero-note__icon--gold">
-                <HeartHandshake size={18} />
-              </span>
-              <span>
-                Student support
-                <small>Funding & accommodation</small>
-              </span>
-            </div>
-          </div>
+          <HomeHeroVisual />
         </div>
         <div className="container home-hero__bottom">
-          <span>COLLEGE · FUNDING · ACCOMMODATION</span>
-          <span>Education planning for students</span>
+          <span>COLLEGE & COURSE DISCOVERY · FUNDING GUIDANCE · ACCOMMODATION SUPPORT</span>
+          <span>One place to explore your next step</span>
         </div>
       </section>
 
@@ -128,9 +102,9 @@ export default function HomePage() {
       <section className="section section--services">
         <div className="container">
           <SectionHeading
-            eyebrow="Student services"
-            title="Practical support for your next steps."
-            text="Choose a service and share your preferences with the Unijio team."
+            eyebrow="What we help with"
+            title="Explore your options. Get the support you need."
+            text="Whether you are choosing a college, looking into education funding, or planning your stay, start with the service that matches your needs."
           />
           <div className="service-grid">
             {services.map((service, index) => (
@@ -143,11 +117,12 @@ export default function HomePage() {
       <section className="section section--process">
         <div className="container process-layout">
           <div className="process-intro">
-            <p className="eyebrow">How it works</p>
-            <h2>A clear process from the start.</h2>
+            <p className="eyebrow">Getting started</p>
+            <h2>From your first question to your next step.</h2>
             <p>
-              Choose a service, add the details you have and select how the team
-              can contact you.
+              You do not need to have everything figured out. Tell us what you
+              are exploring, and the Unijio team can help you understand the
+              options and what to do next.
             </p>
             <Link to="/faqs" className="text-link">
               Read common questions <ArrowRight size={15} />
@@ -183,21 +158,23 @@ export default function HomePage() {
             </div>
           </div>
           <div className="values-copy">
-            <p className="eyebrow">A student-first approach</p>
-            <h2>Guidance shaped around your priorities.</h2>
+            <p className="eyebrow">Why use Unijio</p>
+            <h2>Make informed choices, one step at a time.</h2>
             <p>
-              Share your priorities and ask questions. The team can help you
-              explore options relevant to your plans.
+              Finding the right path after school or during college can feel
+              overwhelming. Unijio brings useful starting points and student
+              support together, so you can ask questions and explore options
+              that fit your goals.
             </p>
             <ul>
               <li>
-                <Check size={16} /> Take your time and ask questions
+                <Check size={16} /> Get clarity before making a decision
               </li>
               <li>
-                <Check size={16} /> Share only the preferences that help
+                <Check size={16} /> Explore options based on your priorities
               </li>
               <li>
-                <Check size={16} /> Choose how the team contacts you
+                <Check size={16} /> Connect with the team on your terms
               </li>
             </ul>
             <Link to="/about" className="text-link">
@@ -210,9 +187,9 @@ export default function HomePage() {
       <section className="section section--colleges">
         <div className="container">
           <SectionHeading
-            eyebrow="Universities & colleges"
-            title="Browse college listings."
-            text="Listings are published by the Unijio team as institution information is added."
+            eyebrow="Explore institutions"
+            title="Discover colleges to consider."
+            text="Browse the college listings available on Unijio. Review the information provided and contact our team if you need help exploring a course or institution."
             link={
               <Link to="/colleges" className="button button--outline">
                 View all colleges <ArrowUpRight size={15} />
@@ -221,8 +198,8 @@ export default function HomePage() {
           />
           {collegeError ? (
             <EmptyState
-              title="Listings are temporarily unavailable"
-              text="Please try again shortly or talk to a counsellor about your study plans."
+              title="College listings are temporarily unavailable"
+              text="Please check back soon. You can also contact the Unijio team for help with your college or course search."
             />
           ) : colleges.length ? (
             <div className="college-grid">
@@ -232,8 +209,8 @@ export default function HomePage() {
             </div>
           ) : (
             <EmptyState
-              title="College listings are being prepared"
-              text="Ask the Unijio team about courses, locations and admission planning."
+              title="College information is coming soon"
+              text="We are preparing the listings. In the meantime, send an enquiry and tell us which course, location or institution you are interested in."
             />
           )}
         </div>
@@ -245,9 +222,10 @@ export default function HomePage() {
         <div className="container faq-preview">
           <div>
             <p className="eyebrow">Frequently asked questions</p>
-            <h2>Find answers before you enquire.</h2>
+            <h2>Have a question? Start here.</h2>
             <p>
-              Review common questions about services and the enquiry process.
+              Find helpful answers about Unijio’s services, college exploration
+              and how to submit an enquiry.
             </p>
             <Link to="/faqs" className="text-link">
               Visit the FAQ page <ArrowRight size={15} />
@@ -274,15 +252,15 @@ export default function HomePage() {
         <div className="container closing-cta__inner">
           <div>
             <p className="eyebrow">Get started</p>
-            <h2>Tell us what support you need.</h2>
-            <p>Send a question about a course, loan or accommodation.</p>
+            <h2>Not sure where to begin?</h2>
+            <p>Tell us what you are planning, and our team will help you identify a useful next step.</p>
           </div>
           <button
             type="button"
             className="button button--light"
             onClick={() => openEnquiry({ serviceType: "general" })}
           >
-            Send a general enquiry <ArrowRight size={16} />
+            Talk to the Unijio team <ArrowRight size={16} />
           </button>
         </div>
       </section>

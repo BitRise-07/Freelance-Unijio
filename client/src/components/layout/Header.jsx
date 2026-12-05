@@ -20,12 +20,15 @@ const primaryLinks = [
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const headerRef = useRef(null);
+  const mobileMenuButtonRef = useRef(null);
   const servicesMenuRef = useRef(null);
   const { openEnquiry } = useEnquiryModal();
   const closeMenu = () => setMobileOpen(false);
 
   useEffect(() => {
     const closeOnOutsidePointer = (event) => {
+      if (!headerRef.current?.contains(event.target)) setMobileOpen(false);
       if (
         servicesMenuRef.current?.open &&
         !servicesMenuRef.current.contains(event.target)
@@ -34,9 +37,13 @@ export default function Header() {
       }
     };
     const closeOnEscape = (event) => {
-      if (event.key === "Escape" && servicesMenuRef.current?.open) {
+      if (event.key !== "Escape") return;
+      setMobileOpen(false);
+      if (servicesMenuRef.current?.open) {
         servicesMenuRef.current.open = false;
         servicesMenuRef.current.querySelector("summary")?.focus();
+      } else if (headerRef.current?.contains(document.activeElement)) {
+        mobileMenuButtonRef.current?.focus();
       }
     };
 
@@ -66,7 +73,7 @@ export default function Header() {
   };
 
   return (
-    <header className="site-header">
+    <header ref={headerRef} className="site-header">
       <div className="container site-header__inner">
         <Link
           to="/"
@@ -143,13 +150,15 @@ export default function Header() {
           className="button button--primary header-cta"
           onClick={() => openEnquiry({ serviceType: "college" })}
         >
-          Get college guidance <ArrowUpRight size={16} />
+          Get guidance <ArrowUpRight size={16} />
         </button>
         <button
+          ref={mobileMenuButtonRef}
           className="mobile-menu-button"
           type="button"
           onClick={() => setMobileOpen((open) => !open)}
           aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
           aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
         >
           {mobileOpen ? <X size={21} /> : <Menu size={21} />}
@@ -157,7 +166,7 @@ export default function Header() {
       </div>
 
       {mobileOpen && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
+        <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
           {primaryLinks.map(([label, to]) => (
             <Link key={to} to={to} onClick={closeMenu}>
               {label}

@@ -62,7 +62,7 @@ const staffPageMetadata = {
     "Maintain institution profiles published on the Unijio website.",
   ],
   "/admin/settings": [
-    "Website settings",
+    "Profile",
     "Manage public business details and notification delivery.",
   ],
 };

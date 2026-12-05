@@ -21,5 +21,9 @@ export function loadConfig() {
     }
   }
 
-  return { mongoUri: MONGODB_URI, port: Number(process.env.PORT || 4000) };
+  const port = Number(process.env.PORT || 4000);
+  if (!Number.isInteger(port) || port < 1 || port > 65_535)
+    throw new Error("PORT must be a valid TCP port between 1 and 65535.");
+
+  return { mongoUri: MONGODB_URI, port };
 }

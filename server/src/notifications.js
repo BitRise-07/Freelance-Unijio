@@ -249,3 +249,9 @@ export async function processPendingEmails() {
     isSending = false;
   }
 }
+
+export function schedulePendingEmails() {
+  void processPendingEmails().catch((error) => {
+    console.error("Email notification processing failed.", error);
+  });
+}

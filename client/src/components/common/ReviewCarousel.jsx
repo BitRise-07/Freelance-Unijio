@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play, Quote } from "lucide-react";
+import { Quote } from "lucide-react";
 import { sampleReviews } from "../../data/reviews.js";
 
 const slides = [
@@ -11,12 +11,6 @@ const slides = [
 export default function ReviewCarousel() {
   const [slideIndex, setSlideIndex] = useState(1);
   const [transitionEnabled, setTransitionEnabled] = useState(true);
-  const [isPaused, setIsPaused] = useState(
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [isHovered, setIsHovered] = useState(false);
-  const [hasFocus, setHasFocus] = useState(false);
-  const isPlaying = !isPaused && !isHovered && !hasFocus;
 
   useEffect(() => {
     if (!transitionEnabled) {
@@ -28,14 +22,15 @@ export default function ReviewCarousel() {
   }, [transitionEnabled]);
 
   useEffect(() => {
-    if (!isPlaying) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return undefined;
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
         setSlideIndex((current) => current + 1);
       }
     }, 5200);
     return () => window.clearInterval(interval);
-  }, [isPlaying]);
+  }, []);
 
   const handleTransitionEnd = () => {
     if (slideIndex === sampleReviews.length + 1) {
@@ -47,55 +42,15 @@ export default function ReviewCarousel() {
     }
   };
 
-  const goToReview = (index) => setSlideIndex(index + 1);
-
   return (
     <section className="section review-section">
       <div className="container">
         <div className="review-section__heading">
           <div>
-            <p className="eyebrow">Sample student reviews</p>
             <h2>Student experiences.</h2>
             <p>
-              Sample student stories are shown for demonstration.
+              Student stories are shown for demonstration.
             </p>
-          </div>
-          <div className="review-controls">
-            <button
-              type="button"
-              className="review-control"
-              onClick={() =>
-                setSlideIndex((current) => (current <= 1 ? 0 : current - 1))
-              }
-              aria-label="Show previous sample review"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className="review-control"
-              onClick={() =>
-                setSlideIndex((current) =>
-                  current >= sampleReviews.length
-                    ? sampleReviews.length + 1
-                    : current + 1,
-                )
-              }
-              aria-label="Show next sample review"
-            >
-              <ArrowRight size={18} />
-            </button>
-            <button
-              type="button"
-              className="review-control review-control--play"
-              onClick={() => setIsPaused((paused) => !paused)}
-              aria-label={
-                isPaused ? "Play automatic reviews" : "Pause automatic reviews"
-              }
-              aria-pressed={!isPaused}
-            >
-              {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-            </button>
           </div>
         </div>
 
@@ -104,14 +59,6 @@ export default function ReviewCarousel() {
           role="region"
           aria-roledescription="carousel"
           aria-label="Sample student reviews"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onFocus={() => setHasFocus(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-              setHasFocus(false);
-            }
-          }}
         >
           <div
             className="review-carousel__track"
@@ -158,34 +105,11 @@ export default function ReviewCarousel() {
                         {review.course} <i /> {review.location}
                       </span>
                     </div>
-                    <span className="review-card__sample">Sample</span>
                   </div>
                 </article>
               );
             })}
           </div>
-        </div>
-        <div className="review-dots" aria-label="Choose a sample review">
-          {sampleReviews.map((review, index) => (
-            <button
-              key={review.initials}
-              type="button"
-              className={
-                (slideIndex - 1 + sampleReviews.length) % sampleReviews.length ===
-                index
-                  ? "review-dot is-active"
-                  : "review-dot"
-              }
-              aria-label={"Show sample review " + (index + 1)}
-              aria-current={
-                (slideIndex - 1 + sampleReviews.length) % sampleReviews.length ===
-                index
-                  ? "true"
-                  : undefined
-              }
-              onClick={() => goToReview(index)}
-            />
-          ))}
         </div>
       </div>
     </section>

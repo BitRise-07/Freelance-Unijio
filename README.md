@@ -36,21 +36,17 @@ shared/contracts/
    ```
 
 3. Copy `server/.env.example` to `server/.env` and add your MongoDB URI and a private JWT secret. Email values can be added when ready. Copy `client/.env.example` to `client/.env.local` only when you need to change the API URL; local development defaults to `/api`.
-4. Start the server and client in separate terminals. Run both commands from the project root:
+4. Start the API and client together from the project root:
 
    ```bash
-   npm run dev:server
+   npm run dev
    ```
 
-   In a second terminal:
+   This starts the API on port 4000 and Vite on port 5173. You can also run `npm run dev:server` and `npm run dev:client` in separate terminals.
 
-   ```bash
-   npm run dev:client
-   ```
+5. Open `http://localhost:5173`. The Vite development server proxies `/api` to `http://127.0.0.1:4000`. Set `VITE_API_PROXY_TARGET` in `client/.env.local` if the API runs on another host or port.
 
-5. Open `http://localhost:5173`. The Vite development server proxies `/api` to `http://localhost:4000`.
-
-The API will not start until `MONGODB_URI` and a `JWT_SECRET` of at least 32 characters are set. The admin account is created using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` when you run:
+The API validates `MONGODB_URI` and a `JWT_SECRET` of at least 32 characters before it starts. It opens its port while application modules load, then returns a retryable `503` until MongoDB is ready. The client retries transient startup and connection failures. If requests keep failing, confirm both development commands are running and that `VITE_API_PROXY_TARGET` points to the API port. The admin account is created using `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` when you run:
 
 ```bash
 npm run seed:admin
@@ -68,7 +64,7 @@ Use a unique admin password of at least 12 characters. Never put database creden
 - `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` for first admin setup.
 - `RESEND_API_KEY`, `SENDER_EMAIL`, and `BUSINESS_EMAIL` for email delivery.
 
-`client/.env.example` documents `VITE_API_BASE_URL`. Leave it as `/api` when your host or reverse proxy routes `/api` to the Express server. If the API is hosted separately, set the full API URL ending in `/api` before building. Cross-site deployments need HTTPS, the exact `WEB_ORIGIN`, and cookies configured for that deployment.
+`client/.env.example` documents `VITE_API_BASE_URL` and the optional local `VITE_API_PROXY_TARGET`. Leave the API base as `/api` when your host or reverse proxy routes `/api` to Express. If the API is hosted separately, set the full API URL ending in `/api` before building. Cross-site deployments need HTTPS, the exact `WEB_ORIGIN`, and cookies configured for that deployment.
 
 ## Features
 

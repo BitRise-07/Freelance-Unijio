@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { staffSchema } from "../validators/auth.js";
 import { AdminUser, Enquiry } from "../models.js";
-import { processPendingEmails } from "../notifications.js";
+import { schedulePendingEmails } from "../notifications.js";
 import { requireAuth, requireRoles } from "../middleware/auth.js";
 import { nextError } from "../utils/errors.js";
 const router = Router();
@@ -141,7 +141,7 @@ router.post(
       },
       { arrayFilters: [{ "event.status": "failed" }] },
     );
-    void processPendingEmails();
+    schedulePendingEmails();
     res.json({ ok: true });
   },
 );

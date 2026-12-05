@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ArrowLeft,
+  ArrowRight,
   Check,
-  ChevronLeft,
-  ChevronRight,
   LoaderCircle,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { enquirySchema } from "../../schemas/enquiry.js";
 import { errorMessage } from "../../lib/api.js";
@@ -18,6 +17,34 @@ import { hostelEnquiryConfig } from "../../features/hostel/index.js";
 import { roomEnquiryConfig } from "../../features/rooms/index.js";
 import { createEnquiry } from "../../services/enquiryService.js";
 import FormField from "./FormField.jsx";
+
+/*
+  MOBILE-FIRST NOTES
+  - Unprefixed classes are for phones; sm: (640px) and up adds two-column
+    fields and side-by-side review rows.
+  - On phones the Back / Continue buttons stick to the bottom of the form
+    so they are always within thumb reach.
+  - Same color theme as the About page: blue-600 accent, slate text/borders.
+*/
+const t = {
+  accentBg: "bg-blue-600",
+  accentBgHover: "hover:bg-blue-700",
+  accentText: "text-blue-600",
+  accentTextDark: "text-blue-800",
+  accentBorder: "border-blue-600",
+  accentTint: "bg-blue-50",
+  accentRing: "focus-visible:outline-blue-600",
+  ink: "text-slate-900",
+  body: "text-slate-600",
+  line: "border-slate-200",
+  surface: "bg-slate-50",
+  white: "bg-white",
+};
+
+const focus = `focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${t.accentRing}`;
+const btn = `inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold ${focus} disabled:cursor-not-allowed disabled:opacity-50`;
+const btnPrimary = `${btn} ${t.accentBg} ${t.accentBgHover} text-white`;
+const btnGhost = `${btn} border ${t.line} ${t.white} ${t.ink} hover:border-blue-600`;
 
 const serviceForms = {
   college: collegeEnquiryConfig,
@@ -34,12 +61,9 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
       ? ["Message", "Contact", "Review"]
       : ["Preferences", "More details", "Contact", "Review"];
   const reviewStep = stages.length;
-  const idempotencyKey = useMemo(
-    () =>
-      globalThis.crypto?.randomUUID?.() ||
-      `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    [],
-  );
+  const submissionRequest = useRef(null);
+  const formRef = useRef(null);
+  const firstRender = useRef(true);
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [enquiryId, setEnquiryId] = useState("");
@@ -78,10 +102,7 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
     serviceType === "general"
       ? contactFields.filter((field) => field.name !== "message")
       : contactFields;
-  const reviewFields = [
-    ...config.steps.flat(),
-    ...contactStepFields,
-  ];
+  const reviewFields = [...config.steps.flat(), ...contactStepFields];
   const fields =
     step <= config.steps.length
       ? config.steps[step - 1]
@@ -95,6 +116,15 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
     }
   }, [sameWhatsapp, contactNumber, setValue]);
 
+  // On phones, bring the top of the form back into view when the step changes.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    formRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [step]);
+
   const next = async () => {
     const valid = await trigger(fields.map((field) => field.name));
     if (valid) setStep((current) => current + 1);
@@ -104,91 +134,111 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
     setBusy(true);
     setFailure("");
     try {
-      const result = await createEnquiry(data, idempotencyKey);
+      const payload = JSON.stringify(data);
+      if (submissionRequest.current?.payload !== payload) {
+        submissionRequest.current = {
+          payload,
+          idempotencyKey:
+            globalThis.crypto?.randomUUID?.() ||
+            `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        };
+      }
+      const result = await createEnquiry(
+        data,
+        submissionRequest.current.idempotencyKey,
+      );
       setEnquiryId(result.enquiryId);
     } catch (error) {
-      setFailure(errorMessage(error));
+      setFailure(
+        !error.response
+          ? "Connection lost before we could confirm your enquiry. Please submit again. Duplicates are detected safely."
+          : errorMessage(error),
+      );
     } finally {
       setBusy(false);
     }
   };
+
   const labelFor = (key) =>
     reviewFields.find((field) => field.name === key)?.label ||
     key.replace(/([A-Z])/g, " $1");
   const displayValue = (key, value) => {
     if (key === "collegePreference") {
-      return {
-        government: "Government",
-        private: "Private",
-        either: "No preference",
-      }[value] || value;
+      return (
+        {
+          government: "Government",
+          private: "Private",
+          either: "No preference",
+        }[value] || value
+      );
     }
     if (key === "preferredContactMethod") {
-      return {
-        phone: "Phone",
-        whatsapp: "WhatsApp",
-        email: "Email",
-      }[value] || value;
+      return (
+        {
+          phone: "Phone",
+          whatsapp: "WhatsApp",
+          email: "Email",
+        }[value] || value
+      );
     }
     return String(value);
   };
 
+  /* Success */
   if (enquiryId) {
     return (
       <div
-        className="card mx-auto max-w-xl p-8 text-center"
+        className={`mx-auto w-full max-w-xl rounded-xl border px-5 py-8 text-center sm:p-8 ${t.line} ${t.white}`}
         role="status"
         aria-live="polite"
       >
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+        <span className={`mx-auto grid size-14 place-items-center rounded-full ${t.accentTint} ${t.accentText}`}>
           <Check size={28} />
         </span>
-        <h3 className="mt-5 text-2xl font-extrabold">Enquiry submitted</h3>
-        <p className="mt-2 text-sm text-slate-500">
-          We’ve received your request. Keep this reference if you contact the
-          team about your enquiry.
+        <h3 className={`mt-4 text-xl font-bold sm:text-2xl ${t.ink}`}>Enquiry sent</h3>
+        <p className={`mt-1 text-sm ${t.body}`}>Keep this reference for any follow-up.</p>
+        <p className={`mt-5 break-all rounded-lg px-4 py-3 font-mono text-lg font-bold sm:text-xl ${t.surface} ${t.accentTextDark}`}>
+          {enquiryId}
         </p>
-        <p className="mt-5 text-xs font-bold uppercase tracking-widest text-slate-400">
-          Enquiry reference
-        </p>
-        <p className="font-mono text-xl font-bold text-blue-700">{enquiryId}</p>
       </div>
     );
   }
 
+  const progress = (step / reviewStep) * 100;
+
   return (
-    <form onSubmit={handleSubmit(submit)} className="card overflow-hidden">
-      <div className="border-b border-slate-100 p-6 sm:p-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="eyebrow">Enquiry details</span>
-            <h3 className="mt-1 text-xl font-extrabold">
-              Complete the form
-            </h3>
-          </div>
-          <span className="pill">
-            Step {step} of {reviewStep}
-          </span>
-        </div>
-        <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit(submit)}
+      className={`mx-auto w-full max-w-2xl scroll-mt-4 overflow-hidden rounded-xl border ${t.line} ${t.white} ${t.body}`}
+      noValidate
+    >
+      {/* Slim progress bar only */}
+      <div className="px-4 pt-4 sm:px-8 sm:pt-6">
+        <div className="flex items-center gap-3">
           <div
-            className="h-full rounded-full bg-blue-600 transition-all"
-            style={{ width: `${(step / reviewStep) * 100}%` }}
-          />
-        </div>
-        <div
-          className="mt-2 flex justify-between gap-2 text-[10px] text-slate-400"
-          aria-label="Form steps"
-        >
-          {stages.map((stage) => (
-            <span key={stage}>{stage}</span>
-          ))}
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={reviewStep}
+            aria-valuenow={step}
+            aria-label={`Step ${step} of ${reviewStep}`}
+          >
+            <div
+              className={`h-full rounded-full transition-all duration-300 ${t.accentBg}`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <span className={`text-xs font-semibold ${t.ink}`}>
+            {step}/{reviewStep}
+          </span>
         </div>
       </div>
 
-      <div className="p-6 sm:p-8">
+      {/* Fields or review */}
+      <div className="px-4 pb-4 pt-5 sm:px-8 sm:pb-6 sm:pt-6">
         {step < reviewStep ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             {fields.map((field) => (
               <div
                 key={field.name}
@@ -204,8 +254,8 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
                   error={errors[field.name]}
                 />
                 {field.name === "sameWhatsapp" && sameWhatsapp && (
-                  <small className="mt-2 block pl-7 text-xs text-blue-700">
-                    WhatsApp follows your contact number.
+                  <small className={`mt-1.5 block pl-1 text-xs ${t.accentTextDark}`}>
+                    WhatsApp uses your contact number.
                   </small>
                 )}
               </div>
@@ -213,8 +263,8 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
           </div>
         ) : (
           <div>
-            <h4 className="font-bold">Review your details</h4>
-            <div className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
+            <h4 className={`text-lg font-bold ${t.ink}`}>Review</h4>
+            <dl className={`mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border ${t.line}`}>
               {Object.entries(values)
                 .filter(
                   ([key, value]) =>
@@ -227,16 +277,18 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
                 .map(([key, value]) => (
                   <div
                     key={key}
-                    className="flex flex-col justify-between gap-1 px-4 py-3 text-sm sm:flex-row"
+                    className="flex flex-col gap-0.5 px-4 py-3 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-6"
                   >
-                    <span className="text-slate-500">{labelFor(key)}</span>
-                    <b className="text-right">{displayValue(key, value)}</b>
+                    <dt className="capitalize text-slate-500">{labelFor(key)}</dt>
+                    <dd className={`break-words font-semibold sm:text-right ${t.ink}`}>
+                      {displayValue(key, value)}
+                    </dd>
                   </div>
                 ))}
-            </div>
-            <p className="mt-4 flex gap-2 text-xs leading-5 text-slate-500">
-              <ShieldCheck size={16} className="shrink-0 text-blue-700" />
-              Your information is visible only to authorized staff.
+            </dl>
+            <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+              <ShieldCheck size={16} className={`shrink-0 ${t.accentText}`} />
+              Only authorised staff can see this.
             </p>
           </div>
         )}
@@ -244,47 +296,46 @@ export default function EnquiryForm({ serviceType, initialValues = {} }) {
         {failure && (
           <p
             role="alert"
-            className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700"
+            className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"
           >
             {failure}
           </p>
         )}
+      </div>
 
-        <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
-          {step > 1 ? (
-            <button
-              type="button"
-              onClick={() => setStep((current) => current - 1)}
-              className="btn btn-light"
-            >
-              <ChevronLeft size={17} /> Previous
-            </button>
-          ) : (
-            <span />
-          )}
-          {step < reviewStep ? (
-            <button
-              type="button"
-              onClick={() => void next()}
-              className="btn btn-primary"
-            >
-              Continue <ChevronRight size={17} />
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={busy}
-              className="btn btn-primary disabled:opacity-60"
-            >
-              {busy ? (
-                <LoaderCircle className="animate-spin" size={17} />
-              ) : (
-                <Sparkles size={16} />
-              )}
-              {busy ? "Sending…" : "Submit enquiry"}
-            </button>
-          )}
-        </div>
+      {/* Actions: sticky at the bottom on phones */}
+      <div
+        className={`sticky bottom-0 z-10 flex items-center gap-3 border-t px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:px-8 sm:py-5 ${t.line} ${t.white}`}
+      >
+        {step > 1 && (
+          <button
+            type="button"
+            onClick={() => setStep((current) => current - 1)}
+            className={`${btnGhost} shrink-0 px-4 sm:px-5`}
+            aria-label="Previous step"
+          >
+            <ArrowLeft size={17} />
+            <span className="hidden sm:inline">Back</span>
+          </button>
+        )}
+        {step < reviewStep ? (
+          <button
+            type="button"
+            onClick={() => void next()}
+            className={`${btnPrimary} flex-1 sm:ml-auto sm:flex-none sm:min-w-[160px]`}
+          >
+            Continue <ArrowRight size={17} />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={busy}
+            className={`${btnPrimary} flex-1 sm:ml-auto sm:flex-none sm:min-w-[160px]`}
+          >
+            {busy && <LoaderCircle className="animate-spin" size={17} />}
+            {busy ? "Sending…" : "Submit"}
+          </button>
+        )}
       </div>
     </form>
   );

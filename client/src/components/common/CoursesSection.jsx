@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Search, Sparkles, X } from "lucide-react";
-import campusHero from "../../assets/campus-hero.svg";
+import coursesBanner from "../../assets/courses-banner-photo.jpg";
 import { courseCategories } from "../../data/courses.js";
 import { useEnquiryModal } from "../../contexts/EnquiryModalContext.jsx";
 
@@ -28,11 +28,6 @@ export default function CoursesSection() {
     });
   }, [activeCategory, query]);
 
-  const useFallbackImage = (event) => {
-    event.currentTarget.onerror = null;
-    event.currentTarget.src = campusHero;
-  };
-
   return (
     <section className="section courses-section" id="courses">
       <div className="container">
@@ -51,9 +46,8 @@ export default function CoursesSection() {
           </div>
           <div className="courses-banner__art">
             <img
-              src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=85"
-              alt="University campus building in daylight"
-              onError={useFallbackImage}
+              src={coursesBanner}
+              alt="A student studying at a bright library table"
             />
             <span className="courses-banner__note">
               Dream <i /> Learn <i /> Grow
@@ -115,7 +109,6 @@ export default function CoursesSection() {
                       src={category.image}
                       alt={category.alt}
                       loading="lazy"
-                      onError={useFallbackImage}
                     />
                     <span className="course-card__image-shade" />
                     <span className="course-card__icon">

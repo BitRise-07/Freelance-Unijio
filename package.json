@@ -9,11 +9,15 @@
     "shared/contracts"
   ],
   "scripts": {
+    "dev": "concurrently --kill-others --names API,CLIENT \"npm:dev:server\" \"npm:dev:client\"",
     "dev:client": "npm run dev --workspace=@unijio/client",
     "dev:server": "npm run dev --workspace=@unijio/server",
     "build": "npm run build --workspace=@unijio/client && npm run check --workspace=@unijio/server",
     "check:server": "npm run check --workspace=@unijio/server",
     "start:server": "npm run start --workspace=@unijio/server",
     "seed:admin": "npm run seed:admin --workspace=@unijio/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
   }
 }

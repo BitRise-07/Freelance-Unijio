@@ -9,6 +9,10 @@ import { Link, useParams } from "react-router-dom";
 import { services } from "../../data/services.js";
 import { useEnquiryModal } from "../../contexts/EnquiryModalContext.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
+import guidanceImage from "../../assets/hero-guidance.jpg";
+import fundingImage from "../../assets/hero-funding.jpg";
+import accommodationImage from "../../assets/hero-accommodation.jpg";
+import roomImage from "../../assets/room-detail.jpg";
 
 const servicePages = {
   college: {
@@ -17,9 +21,8 @@ const servicePages = {
     title: "Choose a college with a clearer plan.",
     description:
       "Compare courses, locations and admission questions with guidance shaped around what matters to you.",
-    image:
-      "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=85",
-    imageAlt: "A university campus with students walking between buildings",
+    image: guidanceImage,
+    imageAlt: "A student discussing study plans with an education adviser",
     imageLabel: "College planning",
     imageCaption: "Start with the course and place that interest you.",
     highlights: ["Course options", "Location fit", "Admission questions"],
@@ -68,8 +71,7 @@ const servicePages = {
     title: "Think through education funding one step at a time.",
     description:
       "Organize your questions about study costs, timing and common funding requirements before you speak with a provider.",
-    image:
-      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1400&q=85",
+    image: fundingImage,
     imageAlt: "A student reviewing study plans and documents at a desk",
     imageLabel: "Education funding",
     imageCaption: "Bring the questions you want to understand first.",
@@ -119,9 +121,8 @@ const servicePages = {
     title: "Find a hostel or PG that fits your study plans.",
     description:
       "Talk through your destination, move-in timing, budget and the accommodation details that matter to you.",
-    image:
-      "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1400&q=85",
-    imageAlt: "A bright shared student accommodation room",
+    image: accommodationImage,
+    imageAlt: "A student working in a bright, comfortable room",
     imageLabel: "Hostel and PG support",
     imageCaption: "Plan around your campus, budget and move-in date.",
     highlights: ["City and locality", "Budget and stay type", "Move-in planning"],
@@ -170,8 +171,7 @@ const servicePages = {
     title: "Explore room rentals around your next campus.",
     description:
       "Share your preferred area, budget and timing to make your room search more focused.",
-    image:
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1400&q=85",
+    image: roomImage,
     imageAlt: "A furnished room with a desk and natural light",
     imageLabel: "Room rental support",
     imageCaption: "Start with the location and features you need.",

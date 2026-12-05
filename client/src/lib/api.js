@@ -28,7 +28,7 @@ const retryableStartupPaths = new Set([
   "/auth/me",
   "/settings",
 ]);
-const retryDelays = [300, 600, 1200, 2400, 4000];
+const retryDelays = [500, 1000, 2000, 3000, 4000, 5000];
 
 api.interceptors.response.use(
   (response) => response,

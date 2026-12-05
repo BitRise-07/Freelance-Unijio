@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   Building2,
+  Check,
+  Copy,
   Eye,
   EyeOff,
   Inbox,
@@ -14,6 +16,14 @@ import {
   X,
 } from "lucide-react";
 import { api, errorMessage } from "../../lib/api.js";
+import {
+  formatIndiaDate,
+  formatIndiaDateTime,
+  indiaDateEndToIso,
+  indiaDateStartToIso,
+  indiaDateTimeInputToIso,
+  toIndiaDateTimeInput,
+} from "../../utils/dateTime.js";
 import AdminCollegeManager from "./AdminCollegeManager.jsx";
 
 const adminNavItems = [
@@ -30,34 +40,22 @@ const adminPageCopy = {
     description: "Monitor student requests and see what needs attention.",
   },
   enquiries: {
-    eyebrow: "Student pipeline",
     title: "Enquiries",
     description: "Search, review and follow up on student requests.",
   },
   team: {
-    eyebrow: "People",
     title: "Counsellor team",
     description: "Manage staff access and keep track of assigned enquiries.",
   },
   colleges: {
-    eyebrow: "Directory",
     title: "College listings",
     description: "Maintain the institution profiles shown on the public website.",
   },
   settings: {
-    eyebrow: "Configuration",
-    title: "Website settings",
+    title: "Profile",
     description: "Manage the public contact details and notification delivery.",
   },
 };
-function toLocalDateTimeInput(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-    .toISOString()
-    .slice(0, 16);
-}
 function AdminPage() {
   const { pathname } = useLocation();
   const [user, setUser] = useState(null),
@@ -94,7 +92,10 @@ function AdminPage() {
     [note, setNote] = useState(""),
     [staffName, setStaffName] = useState(""),
     [staffEmail, setStaffEmail] = useState(""),
-    [addingStaff, setAddingStaff] = useState(false);
+    [addingStaff, setAddingStaff] = useState(false),
+    [creatingStaff, setCreatingStaff] = useState(false),
+    [createdTemporaryPassword, setCreatedTemporaryPassword] = useState(""),
+    [temporaryPasswordCopied, setTemporaryPasswordCopied] = useState(false);
   const activeSection =
     pathname.endsWith("/enquiries")
       ? "enquiries"
@@ -121,8 +122,8 @@ function AdminPage() {
       status: status || undefined,
       serviceType: serviceType || undefined,
       assignedTo: assignedTo || undefined,
-      from: fromDate || undefined,
-      to: toDate ? toDate + "T23:59:59.999Z" : undefined,
+      from: indiaDateStartToIso(fromDate),
+      to: indiaDateEndToIso(toDate),
       page: pageNumber,
       limit: 25,
     };
@@ -198,7 +199,7 @@ function AdminPage() {
     try {
       const response = await api.get("/enquiries/" + item._id);
       setSelected(response.data);
-      setFollowUpAt(toLocalDateTimeInput(response.data.followUpAt));
+      setFollowUpAt(toIndiaDateTimeInput(response.data.followUpAt));
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -209,6 +210,8 @@ function AdminPage() {
     } finally {
       setLogin(true);
       setUser(null);
+      setCreatedTemporaryPassword("");
+      setTemporaryPasswordCopied(false);
     }
   };
   const saveFollowUp = async () => {
@@ -217,7 +220,7 @@ function AdminPage() {
     setError("");
     try {
       await api.patch("/enquiries/" + selected._id + "/follow-up", {
-        followUpAt: followUpAt ? new Date(followUpAt).toISOString() : null,
+        followUpAt: followUpAt ? indiaDateTimeInputToIso(followUpAt) : null,
       });
       await open(selected);
       await refresh();
@@ -296,9 +299,7 @@ function AdminPage() {
           <button disabled={busy} className="btn btn-primary mt-5 w-full">
             {busy ? "Signing in..." : "Sign in"}
           </button>
-          <p className="mt-4 text-xs text-slate-400">
-            No public staff registration is available.
-          </p>
+
         </form>
       </div>
     );
@@ -336,8 +337,8 @@ function AdminPage() {
           {user.role === "admin" && (
             <NavLink
               to="/admin/settings"
-              title="Website settings"
-              aria-label="Website settings"
+              title="Profile"
+              aria-label="Profile"
               className={({ isActive }) =>
                 "admin-sidebar__profile-settings" +
                 (isActive ? " is-active" : "")
@@ -366,8 +367,8 @@ function AdminPage() {
           {user.role === "admin" && (
             <NavLink
               to="/admin/settings"
-              title="Website settings"
-              aria-label="Website settings"
+              title="Profile"
+              aria-label="Profile"
               className="admin-topbar__settings"
             >
               <Settings2 size={17} aria-hidden="true" />
@@ -588,72 +589,117 @@ function AdminPage() {
                   </button>
                 </div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px] text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500">
-                    <tr>
-                      {[
-                        "Enquiry ID",
-                        "Student",
-                        "Service",
-                        "Date",
-                        "Status",
-                        "Assigned counsellor",
-                        "Actions",
-                      ].map((label) => (
-                        <th className="px-3 py-3 font-semibold" key={label}>
-                          {label}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
+              {items.length === 0 ? (
+                <p className="p-8 text-center text-sm text-slate-400">
+                  No enquiries match these filters.
+                </p>
+              ) : (
+                <>
+                  <div className="grid gap-3 p-3 xl:hidden">
                     {items.map((item) => (
-                      <tr
-                        onClick={() => open(item)}
-                        className="cursor-pointer border-t border-slate-50 hover:bg-blue-50/60"
+                      <button
                         key={item._id}
+                        type="button"
+                        onClick={() => open(item)}
+                        className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors hover:border-blue-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                       >
-                        <td className="px-3 py-3 font-mono font-semibold text-blue-700">
-                          {item.enquiryId}
-                        </td>
-                        <td className="px-3 py-3 font-semibold">
+                        <span className="flex items-center justify-between gap-3">
+                          <span className="min-w-0 break-all font-mono text-xs font-semibold text-blue-700">
+                            {item.enquiryId}
+                          </span>
+                          <span className="pill shrink-0">
+                            {labels[item.status]}
+                          </span>
+                        </span>
+                        <span className="mt-3 block truncate text-base font-bold text-slate-900">
                           {item.studentName}
-                        </td>
-                        <td className="px-3 py-3">
+                        </span>
+                        <span className="mt-1 block text-sm capitalize text-slate-500">
                           {item.serviceType.replaceAll("_", " ")}
-                        </td>
-                        <td className="px-3 py-3">
-                          {new Date(item.createdAt).toLocaleDateString()}
-                        </td>
-                        <td className="px-3 py-3">
-                          <span className="pill">{labels[item.status]}</span>
-                        </td>
-                        <td className="px-3 py-3">
-                          {item.assignedTo?.name || "Unassigned"}
-                        </td>
-                        <td className="px-3 py-3">
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              open(item);
-                            }}
-                            className="font-bold text-blue-700"
-                          >
-                            Open
-                          </button>
-                        </td>
-                      </tr>
+                        </span>
+                        <span className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
+                          <span className="min-w-0">
+                            <span className="block text-slate-400">Date</span>
+                            <span className="mt-1 block font-medium text-slate-700">
+                              {formatIndiaDate(item.createdAt)}
+                            </span>
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-slate-400">Counsellor</span>
+                            <span className="mt-1 block truncate font-medium text-slate-700">
+                              {item.assignedTo?.name || "Unassigned"}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="mt-3 block text-sm font-semibold text-blue-700">
+                          Open enquiry <span aria-hidden="true">→</span>
+                        </span>
+                      </button>
                     ))}
-                  </tbody>
-                </table>
-                {items.length === 0 && (
-                  <p className="p-8 text-center text-sm text-slate-400">
-                    No enquiries match these filters.
-                  </p>
-                )}
-              </div>
+                  </div>
+                  <div className="hidden overflow-x-auto xl:block">
+                    <table className="w-full min-w-[820px] text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-500">
+                        <tr>
+                          {[
+                            "Enquiry ID",
+                            "Student",
+                            "Service",
+                            "Date",
+                            "Status",
+                            "Assigned counsellor",
+                            "Actions",
+                          ].map((label) => (
+                            <th className="px-3 py-3 font-semibold" key={label}>
+                              {label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {items.map((item) => (
+                          <tr
+                            onClick={() => open(item)}
+                            className="cursor-pointer border-t border-slate-50 hover:bg-blue-50/60"
+                            key={item._id}
+                          >
+                            <td className="px-3 py-3 font-mono font-semibold text-blue-700">
+                              {item.enquiryId}
+                            </td>
+                            <td className="px-3 py-3 font-semibold">
+                              {item.studentName}
+                            </td>
+                            <td className="px-3 py-3">
+                              {item.serviceType.replaceAll("_", " ")}
+                            </td>
+                            <td className="px-3 py-3">
+                              {formatIndiaDate(item.createdAt)}
+                            </td>
+                            <td className="px-3 py-3">
+                              <span className="pill">{labels[item.status]}</span>
+                            </td>
+                            <td className="px-3 py-3">
+                              {item.assignedTo?.name || "Unassigned"}
+                            </td>
+                            <td className="px-3 py-3">
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  open(item);
+                                }}
+                                className="font-bold text-blue-700"
+                              >
+                                Open
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
               {totalFiltered > 0 && (
                 <div className="flex items-center justify-between border-t border-slate-100 p-3 text-xs">
                   <span>
@@ -701,7 +747,7 @@ function AdminPage() {
                 {user.role === "admin" && (
                   <button
                     onClick={() => setAddingStaff(!addingStaff)}
-                    className="grid size-9 place-items-center rounded-lg bg-blue-50 text-lg text-blue-700"
+                    className="grid size-11 place-items-center rounded-lg bg-blue-50 text-lg text-blue-700 sm:size-9"
                     aria-label="Add counsellor"
                   >
                     +
@@ -712,45 +758,113 @@ function AdminPage() {
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
+                    setCreatingStaff(true);
+                    setError("");
                     try {
                       const response = await api.post("/staff", {
                         name: staffName,
                         email: staffEmail,
                         role: "counsellor",
                       });
-                      window.alert(
-                        "Share this temporary password securely: " +
-                          response.data.temporaryPassword,
+                      setCreatedTemporaryPassword(
+                        response.data.temporaryPassword,
                       );
+                      setTemporaryPasswordCopied(false);
                       setAddingStaff(false);
                       setStaffName("");
                       setStaffEmail("");
                       await refresh();
                     } catch (error) {
                       setError(errorMessage(error));
+                    } finally {
+                      setCreatingStaff(false);
                     }
                   }}
                   className="mt-4 grid gap-2 rounded-xl bg-slate-50 p-3"
                 >
-                  <input
-                    required
-                    placeholder="Counsellor name"
-                    value={staffName}
-                    onChange={(e) => setStaffName(e.target.value)}
-                    className="rounded-lg border p-2 text-xs"
-                  />
-                  <input
-                    required
-                    type="email"
-                    placeholder="Email"
-                    value={staffEmail}
-                    onChange={(e) => setStaffEmail(e.target.value)}
-                    className="rounded-lg border p-2 text-xs"
-                  />
-                  <button className="btn btn-primary !py-2 text-xs">
-                    Create counsellor
+                  <label className="grid gap-1 text-sm font-medium text-slate-700">
+                    Counsellor name
+                    <input
+                      required
+                      autoComplete="name"
+                      value={staffName}
+                      onChange={(e) => setStaffName(e.target.value)}
+                      className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-base font-normal sm:text-sm"
+                    />
+                  </label>
+                  <label className="grid gap-1 text-sm font-medium text-slate-700">
+                    Email
+                    <input
+                      required
+                      type="email"
+                      autoComplete="email"
+                      value={staffEmail}
+                      onChange={(e) => setStaffEmail(e.target.value)}
+                      className="min-h-11 rounded-lg border border-slate-200 bg-white px-3 text-base font-normal sm:text-sm"
+                    />
+                  </label>
+                  <button
+                    disabled={creatingStaff}
+                    className="btn btn-primary min-h-11 !py-2 text-sm disabled:opacity-60"
+                  >
+                    {creatingStaff ? "Creating…" : "Create counsellor"}
                   </button>
                 </form>
+              )}
+              {createdTemporaryPassword && (
+                <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-semibold text-blue-950">
+                      Counsellor created
+                    </p>
+                    <button
+                      type="button"
+                      className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-lg text-blue-800 hover:bg-blue-100"
+                      aria-label="Hide temporary password"
+                      onClick={() => {
+                        setCreatedTemporaryPassword("");
+                        setTemporaryPasswordCopied(false);
+                      }}
+                    >
+                      <X size={17} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <p className="mt-1 text-xs text-blue-800">
+                    Share this temporary password privately. It will only be
+                    shown here once.
+                  </p>
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <code className="flex min-h-11 min-w-0 flex-1 select-all items-center break-all rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900">
+                      {createdTemporaryPassword}
+                    </code>
+                    <button
+                      type="button"
+                      className="btn btn-light min-h-11 gap-2 text-sm"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(
+                            createdTemporaryPassword,
+                          );
+                          setTemporaryPasswordCopied(true);
+                        } catch {
+                          setError("Select and copy the temporary password manually.");
+                        }
+                      }}
+                    >
+                      {temporaryPasswordCopied ? (
+                        <Check size={16} aria-hidden="true" />
+                      ) : (
+                        <Copy size={16} aria-hidden="true" />
+                      )}
+                      {temporaryPasswordCopied ? "Copied" : "Copy password"}
+                    </button>
+                  </div>
+                  {temporaryPasswordCopied && (
+                    <p className="mt-2 text-xs font-medium text-blue-800" role="status">
+                      Password copied to clipboard.
+                    </p>
+                  )}
+                </div>
               )}
               <div className="mt-4 grid gap-2">
                 {staff.map((person) => (
@@ -797,7 +911,7 @@ function AdminPage() {
           {user.role === "admin" && activeSection === "settings" && (
             <section id="settings" className="admin-panel mt-6 p-5">
                 <div>
-                  <h2 className="font-bold text-[#082b70]">Website settings</h2>
+                  <h2 className="font-bold text-[#082b70]">Profile</h2>
                   <p className="mt-1 text-xs text-slate-400">
                     Manage the business details shown on public pages.
                   </p>
@@ -928,29 +1042,7 @@ function AdminPage() {
                     </button>
                   </div>
                 </form>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                  <div>
-                    <b className="text-sm text-[#082b70]">Email delivery</b>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Failed messages stop after five attempts; retry them here.
-                    </p>
-                    {retryStatus && (
-                      <p className="mt-1 text-xs text-emerald-700">
-                        {retryStatus}
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    disabled={retryingEmails}
-                    onClick={retryEmailNotifications}
-                    className="btn btn-light !px-3 !py-2 text-xs disabled:opacity-60"
-                  >
-                    {retryingEmails
-                      ? "Queueing..."
-                      : "Retry failed notifications"}
-                  </button>
-                </div>
+
             </section>
           )}
           {user.role !== "admin" &&
@@ -985,7 +1077,7 @@ function AdminPage() {
           >
             <button
               onClick={() => setSelected(null)}
-              className="text-sm font-semibold text-blue-700"
+              className="min-h-11 text-sm font-semibold text-blue-700"
             >
               Close details
             </button>
@@ -1054,7 +1146,7 @@ function AdminPage() {
               {selected.followUpReminderSentAt && (
                 <p className="mt-2 text-xs text-emerald-700">
                   Last reminder sent{" "}
-                  {new Date(selected.followUpReminderSentAt).toLocaleString()}.
+                  {formatIndiaDateTime(selected.followUpReminderSentAt)}.
                 </p>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
@@ -1101,7 +1193,7 @@ function AdminPage() {
               >
                 {item.text}
                 <small className="mt-1 block text-slate-400">
-                  {new Date(item.createdAt).toLocaleString()}
+                  {formatIndiaDateTime(item.createdAt)}
                 </small>
               </div>
             ))}
@@ -1135,7 +1227,7 @@ function AdminPage() {
                   className="mt-2 border-l-2 border-blue-200 pl-3 text-xs text-slate-500"
                   key={index}
                 >
-                  {item.action} · {new Date(item.createdAt).toLocaleString()}
+                  {item.action} · {formatIndiaDateTime(item.createdAt)}
                 </p>
               ))}
           </section>

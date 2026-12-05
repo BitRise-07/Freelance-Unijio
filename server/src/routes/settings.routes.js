@@ -36,7 +36,7 @@ router.patch(
       res.json(settings);
     } catch (error) {
       if (error instanceof z.ZodError)
-        return res.status(400).json({ message: "Invalid website settings." });
+        return res.status(400).json({ message: "Invalid profile." });
       nextError(res, error);
     }
   },

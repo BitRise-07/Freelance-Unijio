@@ -9,10 +9,11 @@ import {
   statusSchema,
 } from "../validators/enquiryActions.js";
 import { AdminUser, Enquiry } from "../models.js";
-import { processPendingEmails } from "../notifications.js";
+import { schedulePendingEmails } from "../notifications.js";
 import { canSee, requireAuth, requireRoles } from "../middleware/auth.js";
 import { publicLimiter } from "../middleware/rateLimit.js";
 import { escapeRegex, nextError } from "../utils/index.js";
+import { formatIndiaDateTime, indiaCalendarYear } from "../utils/dateTime.js";
 const router = Router();
 
 router.post("/api/enquiries", publicLimiter, async (req, res) => {
@@ -33,7 +34,7 @@ router.post("/api/enquiries", publicLimiter, async (req, res) => {
     }
     const enquiryId =
       "UNI-" +
-      new Date().getFullYear() +
+      indiaCalendarYear() +
       "-" +
       randomBytes(4).toString("hex").toUpperCase();
     const enquiry = await Enquiry.create({
@@ -56,7 +57,7 @@ router.post("/api/enquiries", publicLimiter, async (req, res) => {
       },
       activityHistory: [{ action: "Enquiry submitted", createdAt: new Date() }],
     });
-    void processPendingEmails();
+    schedulePendingEmails();
     res.status(201).json({
       enquiryId: enquiry.enquiryId,
       message: "Your enquiry has been received.",
@@ -161,7 +162,7 @@ router.patch("/api/enquiries/:id/status", requireAuth, async (req, res) => {
           },
         },
       );
-      void processPendingEmails();
+      schedulePendingEmails();
     }
     res.json({ ok: true, status });
   } catch (error) {
@@ -218,7 +219,7 @@ router.patch(
             },
           },
         );
-      void processPendingEmails();
+      schedulePendingEmails();
       res.json({ ok: true });
     } catch (error) {
       if (error instanceof z.ZodError)
@@ -247,14 +248,14 @@ router.patch("/api/enquiries/:id/follow-up", requireAuth, async (req, res) => {
     ).filter((event) => event.type !== "follow_up" || event.status === "sent");
     enquiry.activityHistory.push({
       action: scheduledAt
-        ? "Follow-up scheduled for " + scheduledAt.toISOString()
+        ? "Follow-up scheduled for " + formatIndiaDateTime(scheduledAt)
         : "Follow-up reminder cleared",
       actor: req.user.id,
       actorName: req.user.name,
       createdAt: new Date(),
     });
     await enquiry.save();
-    void processPendingEmails();
+    schedulePendingEmails();
     res.json({ ok: true, followUpAt: scheduledAt });
   } catch (error) {
     if (error instanceof z.ZodError)
