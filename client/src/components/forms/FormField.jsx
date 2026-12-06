@@ -1,4 +1,4 @@
-import { GraduationCap, Mail, Phone, UserRound } from "lucide-react";
+import { GraduationCap, Phone, UserRound } from "lucide-react";
 
 const control =
   "block w-full min-h-[48px] rounded-lg border border-[#dce8f7] bg-white px-3.5 py-3 text-base text-[#112b58] placeholder:text-slate-400 transition-colors focus:border-[#1267e8] focus:outline-none focus:ring-2 focus:ring-[#1267e8]/20 aria-[invalid=true]:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/20 sm:text-sm";
@@ -6,14 +6,12 @@ const control =
 const heroIcons = {
   fullName: UserRound,
   contactNumber: Phone,
-  email: Mail,
   preferredCourse: GraduationCap,
 };
 
 const heroPlaceholders = {
   fullName: "Name",
   contactNumber: "Contact No.",
-  email: "Email address",
   preferredCourse: "Course Preferred",
 };
 
@@ -68,9 +66,7 @@ export default function FormField({ field, register, error, variant = "default" 
               ? "name"
               : field.name === "contactNumber"
                 ? "tel"
-                : field.name === "email"
-                  ? "email"
-                  : undefined
+              : undefined
           }
           placeholder={hero ? heroPlaceholders[field.name] : undefined}
           className={hero ? "hero-enquiry-field__control" : control}

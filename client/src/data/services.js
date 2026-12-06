@@ -20,7 +20,7 @@ export const services = [
   {
     id: "hostel_pg",
     title: "Hostel & PG guidance",
-    text: "Share your city, move-in date and accommodation preferences.",
+    text: "Share your preferred location and monthly budget.",
     action: "Find student accommodation",
     to: "/counselling/hostel-pg",
     icon: BedDouble,
@@ -28,7 +28,7 @@ export const services = [
   {
     id: "room_rental",
     title: "Room rental guidance",
-    text: "Tell us about your preferred location, property and timing.",
+    text: "Tell us your preferred location and rent budget.",
     action: "Discuss room rental",
     to: "/counselling/rooms",
     icon: KeyRound,

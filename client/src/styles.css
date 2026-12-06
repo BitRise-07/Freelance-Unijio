@@ -6080,3 +6080,73 @@ textarea {
     font-size: 10px;
   }
 }
+
+/* Full-photo service cards with a navy overlay for readable copy */
+.service-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: #dce8f7;
+  color: #fff;
+  background: #092b67;
+}
+.service-card::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  content: "";
+  pointer-events: none;
+  transition: transform 300ms ease;
+}
+.service-card::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #071b43a6 0%,
+    #071b436b 42%,
+    #071b43ed 100%
+  );
+  content: "";
+  pointer-events: none;
+}
+.service-card:hover::before {
+  transform: scale(1.045);
+}
+.service-card--college::before {
+  background-image: url("./assets/courses-banner-photo.jpg");
+}
+.service-card--education_loan::before {
+  background-image: url("./assets/hero-funding.jpg");
+}
+.service-card--hostel_pg::before {
+  background-image: url("./assets/hero-accommodation.jpg");
+}
+.service-card--room_rental::before {
+  background-image: url("./assets/hero-study.jpg");
+}
+.service-card__number {
+  color: #e1ebff;
+}
+.service-card__icon {
+  color: #0c4aad;
+  background: #f7f9ffed;
+}
+.service-card h3,
+.service-card p,
+.service-card__link {
+  color: #fff;
+}
+.service-card p {
+  color: #e2ebff;
+}
+.service-card__link {
+  font-weight: 800;
+}
+.service-card:hover {
+  border-color: #a9c9ff;
+}

@@ -31,14 +31,12 @@ export const courseOptions = [
 export const enquiryFields = [
   f("fullName", "Name"),
   f("contactNumber", "Contact number", "tel"),
-  f("email", "Email address", "email"),
   f("preferredCourse", "Course preferred", "select", courseOptions),
 ];
 
 const accommodationFields = [
   f("fullName", "Name"),
   f("contactNumber", "Contact number", "tel"),
-  f("email", "Email address", "email"),
   f("preferredCity", "Location"),
 ];
 
@@ -66,22 +64,22 @@ export const serviceEnquiryFields = {
 export const formConfig = {
   college: {
     title: "College counselling",
-    description: "Enter your name, contact number, email, and preferred course.",
+    description: "Enter your name, contact number, and preferred course.",
   },
   education_loan: {
     title: "Education loan assistance",
-    description: "Enter your name, contact number, email, and preferred course.",
+    description: "Enter your name, contact number, and preferred course.",
   },
   hostel_pg: {
     title: "Hostel & PG assistance",
-    description: "Enter your name, contact number, email, location, and budget.",
+    description: "Enter your name, contact number, location, and budget.",
   },
   room_rental: {
     title: "Room rental assistance",
-    description: "Enter your name, contact number, email, location, and budget.",
+    description: "Enter your name, contact number, location, and budget.",
   },
   general: {
     title: "General enquiry",
-    description: "Enter your name, contact number, email, and preferred course.",
+    description: "Enter your name, contact number, and preferred course.",
   },
 };

@@ -32,7 +32,6 @@ export default function EnquiryForm({
       serviceType,
       fullName: "",
       contactNumber: "",
-      email: "",
       preferredCourse: initialValues.preferredCourse || "",
       preferredCity: initialValues.preferredCity || "",
       monthlyBudget: "",

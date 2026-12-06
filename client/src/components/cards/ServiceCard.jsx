@@ -6,7 +6,7 @@ export default function ServiceCard({ service, index }) {
   return (
     <Link
       to={service.to}
-      className="service-card group"
+      className={"service-card service-card--" + service.id + " group"}
     >
       <div className="service-card__top">
         <span className="service-card__number">0{index + 1}</span>

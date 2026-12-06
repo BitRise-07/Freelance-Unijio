@@ -83,7 +83,7 @@ export default function ContactPage() {
               <Send size={23} />
               <div>
                 <strong>How can we help?</strong>
-                <p>Share your name, contact number, email, and preferred course.</p>
+                <p>Share your name, contact number, and preferred course.</p>
               </div>
             </div>
             <button

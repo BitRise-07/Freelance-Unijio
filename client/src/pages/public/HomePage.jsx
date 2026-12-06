@@ -32,12 +32,12 @@ const steps = [
   [
     "02",
     "Tell us about your plans",
-    "Share your contact details and course choice, or your accommodation location and budget.",
+    "Share your name and contact number, plus a course preference or an accommodation location and budget.",
   ],
   [
     "03",
     "Connect with the team",
-    "Submit once for an email confirmation, then the team can follow up by phone.",
+    "Submit once and the Unijio team can follow up by phone.",
   ],
 ];
 

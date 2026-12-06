@@ -41,7 +41,7 @@ router.post("/api/enquiries", publicLimiter, async (req, res) => {
       enquiryId,
       idempotencyKey: idempotencyKey || undefined,
       studentName: input.fullName,
-      email: input.email.toLowerCase(),
+      email: "",
       contactNumber: input.contactNumber,
       whatsappNumber: input.whatsappNumber || "",
       preferredContactMethod: input.preferredContactMethod || "phone",
@@ -49,7 +49,7 @@ router.post("/api/enquiries", publicLimiter, async (req, res) => {
       details: input,
       status: "new",
       emailNotifications: {
-        student: { status: "pending", attempts: 0 },
+        student: { status: "disabled", attempts: 0 },
         staff: {
           status: process.env.BUSINESS_EMAIL ? "pending" : "disabled",
           attempts: 0,

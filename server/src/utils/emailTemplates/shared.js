@@ -99,14 +99,26 @@ export const enquiryDetails = (details = {}) =>
     .map(([key, value]) => ({ label: fieldLabel(key), value: displayValue(value) }))
     .filter(({ value }) => value !== "" && value.toLowerCase() !== "false");
 
+const productionWebsiteUrl = "https://freelance-unijio.vercel.app";
+const localHosts = new Set(["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]);
+
 export const resolveDashboardUrl = (publicUrl) => {
+  const isDevelopment = process.env.NODE_ENV === "development";
+  const fallbackUrl = isDevelopment
+    ? "http://localhost:5173"
+    : productionWebsiteUrl;
+  let base;
+
   try {
-    const base = new URL(publicUrl);
-    if (!["http:", "https:"].includes(base.protocol)) return "";
-    return new URL("/admin", base).toString();
+    base = new URL(publicUrl || fallbackUrl);
   } catch {
-    return "";
+    base = new URL(fallbackUrl);
   }
+
+  if (!["http:", "https:"].includes(base.protocol)) base = new URL(fallbackUrl);
+  if (!isDevelopment && localHosts.has(base.hostname))
+    base = new URL(productionWebsiteUrl);
+  return new URL("/admin", base).toString();
 };
 
 const detailRows = (details = []) =>

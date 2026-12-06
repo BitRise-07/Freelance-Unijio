@@ -17,11 +17,6 @@ const requiredText = (max) =>
 const enquiryContact = {
   fullName: z.string().trim().min(2).max(100),
   contactNumber: indianMobile,
-  email: z
-    .string()
-    .trim()
-    .email("Enter a valid email address.")
-    .max(254, "Email address is too long."),
 };
 const courseEnquiry = (serviceType) =>
   z.object({

@@ -28,7 +28,7 @@ const enquirySchema = new Schema(
     enquiryId: { type: String, required: true, unique: true, index: true },
     idempotencyKey: { type: String, unique: true, sparse: true, select: false },
     studentName: { type: String, required: true },
-    email: { type: String, required: true, index: true },
+    email: { type: String, default: "", index: true },
     contactNumber: { type: String, required: true },
     whatsappNumber: { type: String, default: "" },
     preferredContactMethod: { type: String, default: "phone" },
