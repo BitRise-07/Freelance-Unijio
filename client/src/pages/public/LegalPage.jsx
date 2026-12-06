@@ -23,9 +23,9 @@ function PrivacyPage({ settings }) {
       <article className="container legal-content section">
         <h2>Information you share</h2>
         <p>
-          When you send an enquiry, Unijio may collect your name, email address,
-          contact and WhatsApp numbers, preferred contact method, service
-          choices and the message or preferences you provide.
+          When you send an enquiry, Unijio collects your name, contact number
+          and email address. Depending on the service, you also provide a
+          preferred course or an accommodation location and budget.
         </p>
         <h2>How it is used</h2>
         <p>
@@ -37,7 +37,7 @@ function PrivacyPage({ settings }) {
         <p>
           Enquiry details are available to authorized Unijio administrators and
           counsellors. The website uses its configured database and email
-          service to store enquiries and send requested notifications.
+          service to store enquiries, send your confirmation and notify staff.
         </p>
         <h2>Information to leave out</h2>
         <p>

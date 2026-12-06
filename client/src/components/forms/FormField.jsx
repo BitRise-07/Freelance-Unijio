@@ -1,61 +1,54 @@
-/*
-  Same blue / slate theme as the About page.
-  Inputs use text-base (16px) on phones so iOS does not zoom in on focus,
-  and sm:text-sm on larger screens. All tap targets are at least 48px tall.
-*/
+import { GraduationCap, Mail, Phone, UserRound } from "lucide-react";
+
 const control =
   "block w-full min-h-[48px] rounded-lg border border-[#dce8f7] bg-white px-3.5 py-3 text-base text-[#112b58] placeholder:text-slate-400 transition-colors focus:border-[#1267e8] focus:outline-none focus:ring-2 focus:ring-[#1267e8]/20 aria-[invalid=true]:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/20 sm:text-sm";
 
-export default function FormField({ field, register, error }) {
-  const errorId = `${field.name}-error`;
+const heroIcons = {
+  fullName: UserRound,
+  contactNumber: Phone,
+  email: Mail,
+  preferredCourse: GraduationCap,
+};
+
+const heroPlaceholders = {
+  fullName: "Name",
+  contactNumber: "Contact No.",
+  email: "Email address",
+  preferredCourse: "Course Preferred",
+};
+
+export default function FormField({ field, register, error, variant = "default" }) {
+  const errorId = field.name + "-error";
   const describedBy = error ? errorId : undefined;
   const ariaInvalid = Boolean(error);
-
-  if (field.type === "checkbox") {
-    return (
-      <div>
-        <label
-          htmlFor={field.name}
-          className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg border border-[#dce8f7] bg-white px-3.5 py-3 text-sm font-medium text-[#112b58] has-[:checked]:border-[#1267e8] has-[:checked]:bg-[#eaf3ff]"
-        >
-          <input
-            {...register(field.name)}
-            id={field.name}
-            type="checkbox"
-            className="size-5 shrink-0 accent-[#1267e8]"
-            aria-invalid={ariaInvalid}
-            aria-describedby={describedBy}
-          />
-          {field.label}
-        </label>
-        {error && (
-          <small id={errorId} className="mt-1 block text-xs text-rose-600">
-            {error.message}
-          </small>
-        )}
-      </div>
-    );
-  }
+  const hero = variant === "hero";
+  const Icon = heroIcons[field.name];
 
   const controlProps = {
     id: field.name,
     "aria-invalid": ariaInvalid,
     "aria-describedby": describedBy,
+    "aria-required": field.required,
+    required: field.required,
     ...register(field.name),
   };
 
   return (
-    <div>
+    <div className={hero ? "hero-enquiry-field" : ""}>
       <label
         htmlFor={field.name}
-        className="mb-1.5 block text-sm font-semibold text-[#112b58]"
+        className={hero ? "sr-only" : "mb-1.5 block text-sm font-semibold text-[#112b58]"}
       >
         {field.label}
-        {field.required && <span className="text-rose-600"> *</span>}
+        {field.required && !hero && <span className="text-rose-600"> *</span>}
       </label>
+      {hero && Icon && <Icon className="hero-enquiry-field__icon" size={20} aria-hidden="true" />}
       {field.type === "select" ? (
-        <select {...controlProps} className={control}>
-          <option value="">Choose an option</option>
+        <select
+          {...controlProps}
+          className={hero ? "hero-enquiry-field__control hero-enquiry-field__control--select" : control}
+        >
+          <option value="">{hero ? heroPlaceholders[field.name] : "Choose an option"}</option>
           {field.options?.map((option) => {
             const value = typeof option === "string" ? option : option.value;
             const label = typeof option === "string" ? option : option.label;
@@ -66,13 +59,28 @@ export default function FormField({ field, register, error }) {
             );
           })}
         </select>
-      ) : field.type === "textarea" ? (
-        <textarea {...controlProps} rows={4} className={`${control} resize-y`} />
       ) : (
-        <input {...controlProps} type={field.type || "text"} className={control} />
+        <input
+          {...controlProps}
+          type={field.type || "text"}
+          autoComplete={
+            field.name === "fullName"
+              ? "name"
+              : field.name === "contactNumber"
+                ? "tel"
+                : field.name === "email"
+                  ? "email"
+                  : undefined
+          }
+          placeholder={hero ? heroPlaceholders[field.name] : undefined}
+          className={hero ? "hero-enquiry-field__control" : control}
+        />
       )}
       {error && (
-        <small id={errorId} className="mt-1 block text-xs text-rose-600">
+        <small
+          id={errorId}
+          className={hero ? "hero-enquiry-field__error" : "mt-1 block text-xs text-rose-600"}
+        >
           {error.message}
         </small>
       )}

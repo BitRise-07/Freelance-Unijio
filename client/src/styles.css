@@ -5681,3 +5681,402 @@ textarea {
     aspect-ratio: 1.08;
   }
 }
+
+/* Full-width static student photo and one-step hero enquiry form */
+.home-hero {
+  isolation: isolate;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: #092b67;
+}
+.home-hero::before,
+.home-hero::after {
+  content: none;
+}
+.home-hero__visual {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #092b67;
+}
+.home-hero__visual::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #08275f 0%, #08275fef 27%, #08275fc9 43%, #08275f26 76%, #08275f14 100%),
+    linear-gradient(0deg, #061b42d9 0%, transparent 26%);
+  content: "";
+}
+.home-hero__visual img {
+  position: absolute;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+}
+.home-hero__layout {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(1180px, calc(100% - 48px));
+  min-height: 620px;
+  align-items: center;
+  margin-inline: auto;
+  padding-block: 42px 48px;
+}
+.home-hero__copy {
+  width: min(100%, 540px);
+  max-width: none;
+  padding: 0;
+}
+.home-hero .eyebrow {
+  color: #d8e8ff;
+}
+.home-hero .eyebrow__dot {
+  background: #74b5ff;
+}
+.home-hero h1 {
+  max-width: 540px;
+  margin: 15px 0 13px;
+  color: #fff;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+}
+.home-hero h1 em {
+  display: inline;
+  color: #8dbdff;
+  font-weight: 700;
+}
+.home-hero__text {
+  max-width: 475px;
+  margin: 0;
+  color: #e2edff;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.home-hero__explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 13px 0 0 2px;
+  color: #e5efff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.home-hero__explore:hover {
+  color: #fff;
+}
+.home-hero__bottom {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: min(1400px, calc(100% - 48px));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 auto 20px;
+  padding: 19px 24px;
+  border: 1px solid #ffffffb8;
+  border-radius: 18px;
+  color: #12346e;
+  background: #f7f9ff;
+  box-shadow: 0 14px 40px #041b4d38;
+}
+.home-hero__trust-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.home-hero__trust-item + .home-hero__trust-item {
+  border-left: 1px solid #c8d5eb;
+}
+.home-hero__trust-item svg {
+  flex: 0 0 auto;
+  color: #1550b1;
+}
+.home-hero__trust-item span {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.home-hero__trust-item strong {
+  font-size: 13px;
+}
+.home-hero__trust-item small {
+  color: #637490;
+  font-size: 11px;
+}
+
+.enquiry-form {
+  display: grid;
+  width: 100%;
+  max-width: 620px;
+  gap: 16px;
+  margin: 0 auto;
+  padding: 22px;
+  border: 1px solid #dce8f7;
+  border-radius: 14px;
+  color: #112b58;
+  background: #fff;
+}
+.enquiry-form__fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 13px;
+}
+.enquiry-form__submit {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #1050b5;
+  font-size: 14px;
+  font-weight: 750;
+  transition: background 150ms ease, transform 150ms ease;
+}
+.enquiry-form__submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #073b91;
+}
+.enquiry-form__submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.enquiry-form__failure {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #a32131;
+  background: #fff0f1;
+  font-size: 12px;
+}
+.enquiry-form__success {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 28px 20px;
+  border: 1px solid #dce8f7;
+  border-radius: 14px;
+  text-align: center;
+  color: #112b58;
+  background: #fff;
+}
+.enquiry-form__success-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  color: #1267e8;
+  background: #eaf3ff;
+}
+.enquiry-form__success h3,
+.enquiry-form__success p {
+  margin: 0;
+}
+.enquiry-form__success h3 {
+  font-size: 20px;
+}
+.enquiry-form__success p {
+  color: #637490;
+  font-size: 13px;
+}
+.enquiry-form__success strong {
+  margin-top: 5px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: #f3f8ff;
+  font-family: ui-monospace, monospace;
+  font-size: 17px;
+}
+.enquiry-form--hero {
+  max-width: 455px;
+  gap: 12px;
+  margin: 19px 0 0;
+  padding: 16px 20px 18px;
+  border: 1px solid #ffffffc7;
+  border-radius: 22px;
+  background: #f8f9fff2;
+  box-shadow: 0 18px 48px #02163e38;
+}
+.enquiry-form__hero-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #11264c;
+}
+.enquiry-form__hero-icon {
+  display: grid;
+  place-items: center;
+  color: #1267e8;
+}
+.enquiry-form__hero-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.enquiry-form__required-note {
+  margin-left: auto;
+  color: #647490;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.enquiry-form--hero .enquiry-form__fields {
+  gap: 8px;
+}
+.hero-enquiry-field {
+  position: relative;
+  min-width: 0;
+}
+.hero-enquiry-field__icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 15px;
+  color: #1550b1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.hero-enquiry-field__control {
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px 0 52px;
+  border: 1px solid #d6e0f2;
+  border-radius: 999px;
+  outline: none;
+  color: #142b55;
+  background: #f9faff;
+  font-size: 14px;
+}
+.hero-enquiry-field__control::placeholder {
+  color: #8a96ad;
+}
+.hero-enquiry-field__control:focus {
+  border-color: #3977d7;
+  box-shadow: 0 0 0 3px #3977d729;
+}
+.hero-enquiry-field__control[aria-invalid="true"] {
+  border-color: #dc3545;
+}
+.hero-enquiry-field__control--select {
+  padding-right: 34px;
+}
+.hero-enquiry-field__error {
+  display: block;
+  margin: 4px 8px 0;
+  color: #a32131;
+  font-size: 11px;
+}
+.enquiry-form--hero .enquiry-form__submit {
+  min-height: 46px;
+  border-radius: 999px;
+  background: #0a3e96;
+  font-size: 15px;
+}
+.enquiry-form--hero .enquiry-form__submit:hover:not(:disabled) {
+  background: #072f74;
+}
+.enquiry-form__success--hero {
+  max-width: 455px;
+  margin: 19px 0 0;
+  border-radius: 22px;
+}
+
+@media (max-width: 800px) {
+  .home-hero__visual::after {
+    background:
+      linear-gradient(180deg, #08275fdf 0%, #08275fae 50%, #08275f99 100%),
+      linear-gradient(90deg, #08275f94, transparent);
+  }
+  .home-hero__visual img {
+    object-position: 58% 20%;
+  }
+  .home-hero__layout {
+    width: min(100% - 36px, 600px);
+    min-height: 0;
+    padding-block: 40px 32px;
+  }
+  .home-hero__copy {
+    width: 100%;
+  }
+  .home-hero h1 {
+    font-size: clamp(38px, 8vw, 54px);
+  }
+  .home-hero__bottom {
+    width: calc(100% - 36px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 12px;
+  }
+  .home-hero__trust-item {
+    justify-content: flex-start;
+    padding: 12px 8px;
+  }
+  .home-hero__trust-item + .home-hero__trust-item {
+    border-left: 0;
+  }
+  .home-hero__trust-item:nth-child(even) {
+    border-left: 1px solid #c8d5eb;
+  }
+  .home-hero__trust-item:nth-child(n + 3) {
+    border-top: 1px solid #c8d5eb;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-hero__layout {
+    width: calc(100% - 28px);
+    padding-block: 30px 25px;
+  }
+  .home-hero h1 {
+    font-size: clamp(36px, 10vw, 46px);
+  }
+  .home-hero__text {
+    font-size: 14px;
+  }
+  .enquiry-form--hero {
+    gap: 10px;
+    padding: 15px;
+    border-radius: 18px;
+  }
+  .enquiry-form__hero-heading h2 {
+    font-size: 18px;
+  }
+  .home-hero__bottom {
+    width: calc(100% - 28px);
+    margin-bottom: 13px;
+    padding: 8px;
+  }
+  .home-hero__trust-item {
+    gap: 8px;
+    padding: 10px 6px;
+  }
+  .home-hero__trust-item svg {
+    width: 23px;
+    height: 23px;
+  }
+  .home-hero__trust-item strong {
+    font-size: 11px;
+  }
+  .home-hero__trust-item small {
+    font-size: 10px;
+  }
+}

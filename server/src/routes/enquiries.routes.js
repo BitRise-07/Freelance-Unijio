@@ -43,8 +43,8 @@ router.post("/api/enquiries", publicLimiter, async (req, res) => {
       studentName: input.fullName,
       email: input.email.toLowerCase(),
       contactNumber: input.contactNumber,
-      whatsappNumber: input.whatsappNumber,
-      preferredContactMethod: input.preferredContactMethod,
+      whatsappNumber: input.whatsappNumber || "",
+      preferredContactMethod: input.preferredContactMethod || "phone",
       serviceType: input.serviceType,
       details: input,
       status: "new",
@@ -148,7 +148,7 @@ router.patch("/api/enquiries/:id/status", requireAuth, async (req, res) => {
         createdAt: new Date(),
       });
       await enquiry.save();
-      await Enquiry.updateOne(
+      if (enquiry.email) await Enquiry.updateOne(
         { _id: enquiry._id },
         {
           $push: {
@@ -162,7 +162,7 @@ router.patch("/api/enquiries/:id/status", requireAuth, async (req, res) => {
           },
         },
       );
-      schedulePendingEmails();
+      if (enquiry.email) schedulePendingEmails();
     }
     res.json({ ok: true, status });
   } catch (error) {

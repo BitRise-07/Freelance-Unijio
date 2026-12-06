@@ -3,7 +3,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Headphones,
+  Landmark,
   ShieldCheck,
+  Trophy,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { services } from "../../data/services.js";
@@ -18,6 +21,7 @@ import CollegeCard from "../../components/cards/CollegeCard.jsx";
 import HomeHeroVisual from "../../components/common/HomeHeroVisual.jsx";
 import FloatingContactActions from "../../components/common/FloatingContactActions.jsx";
 import { useEnquiryModal } from "../../contexts/EnquiryModalContext.jsx";
+import EnquiryForm from "../../components/forms/EnquiryForm.jsx";
 
 const steps = [
   [
@@ -28,12 +32,12 @@ const steps = [
   [
     "02",
     "Tell us about your plans",
-    "Share your preferred course, location, budget or other requirements.",
+    "Share your contact details and course choice, or your accommodation location and budget.",
   ],
   [
     "03",
     "Connect with the team",
-    "Send your enquiry and choose how you would like to be contacted.",
+    "Submit once for an email confirmation, then the team can follow up by phone.",
   ],
 ];
 
@@ -59,7 +63,8 @@ export default function HomePage() {
   return (
     <>
       <section className="home-hero">
-        <div className="container home-hero__grid">
+        <HomeHeroVisual />
+        <div className="container home-hero__layout">
           <div className="home-hero__copy">
             <p className="eyebrow">
               <span className="eyebrow__dot" /> YOUR EDUCATION JOURNEY STARTS HERE
@@ -68,32 +73,32 @@ export default function HomePage() {
               Make your next education decision <em>with clarity.</em>
             </h1>
             <p className="home-hero__text">
-              Unijio helps students explore colleges and courses, understand education
-              funding options, and find accommodation support—all in one place.
+              Explore courses, colleges, funding options, and accommodation with
+              guidance from the Unijio team.
             </p>
-            <div className="home-hero__actions">
-              <button
-                type="button"
-                className="button button--primary"
-                onClick={() => openEnquiry({ serviceType: "college" })}
-              >
-                Get personalised guidance <ArrowRight size={16} />
-              </button>
-              <Link to="/colleges" className="button button--text">
-                Explore colleges <ArrowUpRight size={16} />
-              </Link>
-            </div>
-            <div className="home-hero__reassurance">
-              <span>
-                <Check size={14} /> No account required
-              </span>
-            </div>
+            <EnquiryForm serviceType="college" variant="hero" />
+            <Link to="/colleges" className="home-hero__explore">
+              Explore colleges <ArrowUpRight size={16} />
+            </Link>
           </div>
-          <HomeHeroVisual />
         </div>
-        <div className="container home-hero__bottom">
-          <span>COLLEGE & COURSE DISCOVERY · FUNDING GUIDANCE · ACCOMMODATION SUPPORT</span>
-          <span>One place to explore your next step</span>
+        <div className="home-hero__bottom" aria-label="Unijio support highlights">
+          <div className="home-hero__trust-item">
+            <ShieldCheck size={30} aria-hidden="true" />
+            <span><strong>Student first</strong><small>Support you can trust</small></span>
+          </div>
+          <div className="home-hero__trust-item">
+            <Landmark size={30} aria-hidden="true" />
+            <span><strong>Course discovery</strong><small>Explore college options</small></span>
+          </div>
+          <div className="home-hero__trust-item">
+            <Headphones size={30} aria-hidden="true" />
+            <span><strong>Personal guidance</strong><small>Help at every step</small></span>
+          </div>
+          <div className="home-hero__trust-item">
+            <Trophy size={30} aria-hidden="true" />
+            <span><strong>Future focused</strong><small>Choose with clarity</small></span>
+          </div>
         </div>
       </section>
 

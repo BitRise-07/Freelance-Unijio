@@ -84,7 +84,8 @@ export async function processPendingEmails() {
     for (const enquiry of enquiries) {
       const details = enquiry.details || {};
       if (
-        enquiry.emailNotifications?.student?.status !== "sent" &&
+        enquiry.email &&
+        ["pending", "failed"].includes(enquiry.emailNotifications?.student?.status) &&
         (enquiry.emailNotifications?.student?.attempts || 0) < retryLimit
       ) {
         try {
